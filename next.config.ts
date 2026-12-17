@@ -6,6 +6,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
     // Native libSQL bindings must be required at runtime, not bundled.
     serverExternalPackages: ["@libsql/client", "libsql"],
+    // Migrations are read from disk at startup (instrumentation), so the tracer can't see them.
+    outputFileTracingIncludes: {
+        "/**": ["./drizzle/**/*"],
+    },
     experimental: {
         // Keeps navigations and Server Actions pending while offline and retries them on reconnect.
         useOffline: true,

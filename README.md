@@ -43,7 +43,7 @@ Migrations run automatically on server start (`instrumentation.ts`). The local d
 | `DATABASE_URL`        | `file:.data/expense-splitter.db` | `libsql://…` for Turso                   |
 | `DATABASE_AUTH_TOKEN` | —                               | Required for remote libSQL/Turso         |
 
-Serverless hosts (e.g. Vercel) have no persistent disk: point `DATABASE_URL` at Turso there.
+Serverless hosts (e.g. Vercel) have no persistent disk: point `DATABASE_URL` at Turso there. Vercel production refuses to start without it; previews without it use a throwaway `/tmp` database.
 
 ## Architecture
 

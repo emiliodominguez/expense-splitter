@@ -20,12 +20,28 @@ const DEFAULT_DATABASE_URL = "file:.data/expense-splitter.db";
 const globalForDb = globalThis as unknown as { __expenseSplitterDb?: { client: Client; db: Database } };
 
 /**
+ * Scratch database for Vercel previews without `DATABASE_URL`: `/tmp` is the only writable
+ * path there, and it is per-instance and wiped on cold starts.
+ */
+const EPHEMERAL_DATABASE_URL = "file:/tmp/expense-splitter.db";
+
+/**
  * Resolves the database URL. `DATABASE_URL` may point at a local file (`file:…`) or a
  * remote libSQL/Turso database (`libsql://…`, with `DATABASE_AUTH_TOKEN`).
+ * On Vercel, production requires it; previews fall back to a throwaway `/tmp` file.
  * @returns The libSQL connection URL.
+ * @throws {Error} When running in Vercel production without `DATABASE_URL`.
  */
 export function resolveDatabaseUrl(): string {
-    return process.env.DATABASE_URL || DEFAULT_DATABASE_URL;
+    if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+
+    if (process.env.VERCEL_ENV === "production") {
+        throw new Error("DATABASE_URL is required in production: point it at Turso (libsql://…).");
+    }
+
+    if (process.env.VERCEL) return EPHEMERAL_DATABASE_URL;
+
+    return DEFAULT_DATABASE_URL;
 }
 
 /**
