@@ -1,0 +1,54 @@
+# Amigastos on the shared server (sideworks-server, cloned to /opt/amigastos). The shared Caddy reaches the app over the
+# external `edge` network as `amigastos-web`; the loopback port is for checks from the server and SSH tunnels.
+# The SQLite file lives in the `data` volume; scripts/backup.sh takes the nightly encrypted copy.
+name: amigastos
+
+services:
+  web:
+    image: amigastos:local
+    build: .
+    restart: unless-stopped
+    # What the stack is for, which the console groups the overview by: site, tool, monitoring or infrastructure.
+    labels:
+      sideworks.category: site
+    # Not read-only: Next.js writes its cache under .next at runtime.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 512m
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: file:/data/amigastos.db
+    ports: ["127.0.0.1:3500:3000"]
+    volumes:
+      - data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      start_period: 20s
+      start_interval: 2s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      default:
+      edge:
+        aliases: [amigastos-web]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  data:

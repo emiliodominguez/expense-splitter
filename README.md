@@ -5,7 +5,7 @@ Group trip money app: log shared expenses, see who owes whom, settle up with the
 ## Stack
 
 - **Next.js 16** (App Router, server actions, Turbopack) + **React 19**
-- **SQLite** via **Drizzle ORM** + **libSQL** — a local file by default, [Turso](https://turso.tech) in production
+- **SQLite** via **Drizzle ORM** + **libSQL** — a local file, also in production
 - **SCSS modules** with design tokens (`styles/`)
 - **TypeScript 7**, **Vitest**, **ESLint 10**
 
@@ -44,6 +44,16 @@ Migrations run automatically on server start (`instrumentation.ts`). The local d
 | `DATABASE_AUTH_TOKEN` | —                               | Required for remote libSQL/Turso         |
 
 Serverless hosts (e.g. Vercel) have no persistent disk: point `DATABASE_URL` at Turso there. Vercel production refuses to start without it; previews without it use a throwaway `/tmp` database.
+
+## Deploy
+
+Production runs on the shared server described in `sideworks-server`: this repository is cloned to `/opt/amigastos`, `compose.yaml` builds the image (`Dockerfile`, Node 26) and keeps the SQLite file in the `data` volume. The app joins the external `edge` network as `amigastos-web`, and the shared Caddy serves it at `amigastos.sideworks.site`. Port `127.0.0.1:3500` answers on the server itself.
+
+```bash
+cd /opt/amigastos && git pull && docker compose up -d --build --wait
+```
+
+`scripts/backup.sh` takes the nightly encrypted copy (run by the server's `amigastos-backup` job): an online snapshot (`scripts/snapshot.mjs`), encrypted with `age` to `backups/recipient.txt`, 30 days kept.
 
 ## Architecture
 
