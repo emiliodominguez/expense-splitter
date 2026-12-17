@@ -1,0 +1,136 @@
+@use "../../styles/mixins" as *;
+
+.card {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    overflow: hidden;
+    color: var(--night-ink);
+    background: var(--night);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    isolation: isolate;
+
+    &::after {
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        z-index: -1;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(216, 242, 91, 0.22), transparent 65%);
+        content: "";
+    }
+
+    @include md {
+        padding: 26px;
+    }
+}
+
+.top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.eyebrow {
+    @include eyebrow;
+
+    color: var(--night-ink-2);
+    font-size: 0.8rem;
+}
+
+.amount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    color: var(--lime);
+    font-size: clamp(2.4rem, 9vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+
+    &[data-state="out"] {
+        color: #ff9a62;
+    }
+
+    &[data-state="square"] {
+        color: var(--night-ink);
+    }
+}
+
+.amountNote {
+    color: var(--night-ink-2);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    padding: 14px 18px;
+    background: var(--night-2);
+    border-radius: var(--radius-md);
+
+    div + div {
+        padding-left: 18px;
+        border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    dt {
+        @include eyebrow;
+
+        color: var(--night-ink-2);
+        font-size: 0.7rem;
+    }
+
+    dd {
+        margin: 4px 0 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+}
+
+.footerLink {
+    justify-self: start;
+    color: var(--lime);
+    font-size: 0.88rem;
+    font-weight: 700;
+
+    @include hover {
+        text-decoration: underline;
+    }
+}
+
+.helper {
+    color: var(--night-ink-2);
+}
+
+.picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pick {
+    @include reset-button;
+
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 16px 6px 6px;
+    font-weight: 700;
+    background: var(--night-2);
+    border-radius: var(--radius-pill);
+    transition: background 0.15s;
+
+    @include hover {
+        background: #4a423c;
+    }
+}

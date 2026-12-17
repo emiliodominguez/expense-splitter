@@ -1,0 +1,56 @@
+@use "../../styles/mixins" as *;
+
+.heading {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 20px;
+
+    @include lg {
+        margin-bottom: 28px;
+    }
+}
+
+.back {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+
+    @include hover {
+        background: var(--surface-2);
+    }
+}
+
+.text {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+}
+
+.eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.title {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+}
+
+.subtitle {
+    color: var(--ink-2);
+}
+
+.actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+}

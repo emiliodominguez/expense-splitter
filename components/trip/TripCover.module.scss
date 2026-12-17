@@ -1,0 +1,123 @@
+@use "../../styles/mixins" as *;
+
+.cover {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 220px;
+    overflow: hidden;
+    color: #fff;
+    background: var(--cover-gradient);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    isolation: isolate;
+
+    &[data-size="hero"] {
+        @include md {
+            min-height: 280px;
+        }
+    }
+
+    &[data-size="card"] {
+        min-height: 168px;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        box-shadow: none;
+    }
+}
+
+.art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+}
+
+.emoji {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    font-size: 3.4rem;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+    transform: rotate(8deg);
+
+    .cover[data-size="card"] & {
+        top: 14px;
+        right: 16px;
+        font-size: 2.4rem;
+    }
+
+    .cover[data-size="hero"] & {
+        @include md {
+            top: 28px;
+            right: 36px;
+            font-size: 4.6rem;
+        }
+    }
+}
+
+.body {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    width: 100%;
+    padding: 20px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.22));
+
+    .cover[data-size="hero"] & {
+        @include md {
+            padding: 28px;
+        }
+    }
+
+    .cover[data-size="card"] & {
+        gap: 6px;
+        padding: 16px;
+    }
+}
+
+.name {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+
+    .cover[data-size="card"] & {
+        font-size: 1.3rem;
+    }
+}
+
+.meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.dates {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 12px;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--surface);
+    border-radius: var(--radius-pill);
+
+    svg {
+        color: var(--primary);
+    }
+
+    .cover[data-size="card"] & {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+    }
+}
+
+.crew {
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-pill);
+    backdrop-filter: blur(6px);
+}

@@ -1,0 +1,126 @@
+@use "../../../../styles/mixins" as *;
+
+.layout {
+    display: grid;
+    gap: 16px;
+
+    @include lg {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+.card {
+    @include card;
+
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+
+    @include md {
+        padding: 24px;
+    }
+}
+
+.wide {
+    display: grid;
+    gap: 14px;
+    margin-top: 8px;
+
+    @include lg {
+        grid-column: 1 / -1;
+    }
+}
+
+.title {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.sectionTitle {
+    padding: 0 4px;
+}
+
+.hint {
+    margin-top: -8px;
+    color: var(--ink-3);
+    font-size: 0.9rem;
+}
+
+.viewers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.viewer {
+    @include reset-button;
+
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 14px 4px 4px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+
+    @include hover {
+        border-color: var(--line-strong);
+    }
+
+    &[aria-pressed="true"] {
+        background: var(--primary-soft);
+        border-color: var(--primary);
+    }
+}
+
+.prefGroup {
+    display: grid;
+    gap: 8px;
+
+    :global(.field-label) {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+    }
+}
+
+.segmented {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 4px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+
+    button {
+        @include reset-button;
+
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        color: var(--ink-2);
+        font-size: 0.9rem;
+        font-weight: 700;
+        border-radius: var(--radius-pill);
+        transition:
+            background 0.15s,
+            color 0.15s;
+
+        &[aria-pressed="true"] {
+            color: var(--night-ink);
+            background: var(--night);
+        }
+    }
+}
+
+.danger {
+    border-color: color-mix(in srgb, var(--negative) 30%, transparent);
+}

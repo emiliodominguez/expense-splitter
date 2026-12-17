@@ -1,0 +1,279 @@
+@use "../../styles/mixins" as *;
+
+// ---------------------------------------------------------------- Avatar
+
+.avatar {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    font-size: calc(var(--size) * 0.38);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    border-radius: 50%;
+
+    &[data-tone="0"] {
+        color: #7a2e05;
+        background: #ffd3b8;
+    }
+
+    &[data-tone="1"] {
+        color: #2d3a06;
+        background: #d8f25b;
+    }
+
+    &[data-tone="2"] {
+        color: #fff;
+        background: #ff6a1a;
+    }
+
+    &[data-tone="3"] {
+        color: #fffaf5;
+        background: #3a332e;
+    }
+
+    &[data-tone="4"] {
+        color: #5c4400;
+        background: #ffe08a;
+    }
+
+    &[data-tone="5"] {
+        color: #0b3b55;
+        background: #bfe3f6;
+    }
+}
+
+.avatarBadge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: calc(var(--size) * 0.36);
+    height: calc(var(--size) * 0.36);
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+
+    &[data-kind="out"] {
+        background: var(--negative);
+    }
+
+    &[data-kind="in"] {
+        background: var(--positive);
+    }
+}
+
+.stack {
+    display: inline-flex;
+    align-items: center;
+
+    > * + * {
+        margin-left: calc(var(--size) * -0.28);
+    }
+
+    > .avatar {
+        box-shadow: 0 0 0 2px var(--surface);
+    }
+}
+
+.stackMore {
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    color: var(--ink-2);
+    font-size: calc(var(--size) * 0.34);
+    font-weight: 800;
+    background: var(--surface-3);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+
+// ---------------------------------------------------------------- Pill
+
+.pill {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    border-radius: var(--radius-pill);
+
+    &[data-tone="lime"] {
+        color: var(--lime-ink);
+        background: var(--lime);
+    }
+
+    &[data-tone="primary"] {
+        color: var(--primary-ink);
+        background: var(--primary);
+    }
+
+    &[data-tone="soft"] {
+        color: var(--primary-soft-ink);
+        background: var(--primary-soft);
+    }
+
+    &[data-tone="neutral"] {
+        color: var(--ink-2);
+        background: var(--surface-2);
+    }
+
+    &[data-tone="night"] {
+        color: var(--night-ink);
+        background: var(--night);
+    }
+
+    &[data-tone="positive"] {
+        color: var(--positive);
+        background: var(--positive-soft);
+    }
+
+    &[data-tone="negative"] {
+        color: var(--negative);
+        background: var(--negative-soft);
+    }
+}
+
+.pillSmall {
+    @include eyebrow;
+
+    min-height: 24px;
+    padding: 3px 10px;
+    font-size: 0.68rem;
+}
+
+.pillIcon {
+    display: inline-grid;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+// ---------------------------------------------------------------- Category icon
+
+.categoryIcon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: calc(var(--size) * 0.34);
+
+    :root[data-theme="dark"] & {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root[data-theme="system"] & {
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Empty state
+
+.empty {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    padding: 40px 24px;
+    text-align: center;
+}
+
+.emptyEmoji {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 6px;
+    font-size: 2.6rem;
+    background: var(--surface-2);
+    border-radius: 30px;
+    transform: rotate(-6deg);
+}
+
+.emptyTitle {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.emptyBody {
+    max-width: 34ch;
+    margin-bottom: 8px;
+    color: var(--ink-2);
+}
+
+// ---------------------------------------------------------------- Section header
+
+.sectionHeader {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.sectionTitle {
+    @include eyebrow;
+
+    color: var(--ink);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+}
+
+.sectionAction {
+    color: var(--primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+
+    @include hover {
+        text-decoration: underline;
+    }
+}
+
+// ---------------------------------------------------------------- Logo
+
+.logo {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.logoMark {
+    flex-shrink: 0;
+    filter: drop-shadow(0 8px 14px rgba(255, 106, 26, 0.3));
+}
+
+.logoName {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+
+    &[data-compact] {
+        font-size: 1.3rem;
+    }
+}
+
+.logoTagline {
+    display: none;
+    max-width: 11ch;
+    padding-left: 14px;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-left: 1px solid var(--line-strong);
+
+    @include md {
+        display: block;
+    }
+}

@@ -1,0 +1,25 @@
+.banner {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    z-index: 100;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 16px;
+    color: var(--night-ink);
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: var(--night);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    transform: translateX(-50%);
+    animation: drop 0.35s var(--ease-out);
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -12px);
+    }
+}

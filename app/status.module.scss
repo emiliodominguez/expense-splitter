@@ -1,0 +1,15 @@
+@use "../styles/mixins" as *;
+
+.page {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+}
+
+.card {
+    @include card;
+
+    width: min(100%, 460px);
+    padding: 16px;
+}
