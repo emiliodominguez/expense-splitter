@@ -1,0 +1,331 @@
+@use "../../../../styles/mixins" as *;
+
+.page {
+    min-width: 0;
+}
+
+.subtitle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+
+    svg {
+        color: var(--primary);
+    }
+}
+
+.grid {
+    display: grid;
+    gap: 16px;
+
+    @include md {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    @include lg {
+        grid-template-areas:
+            "postcard tally"
+            "highlights highlights"
+            "days categories"
+            "actions actions";
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+
+.card {
+    @include card;
+
+    padding: 20px;
+
+    @include md {
+        padding: 24px;
+    }
+}
+
+.eyebrow {
+    @include eyebrow;
+
+    color: var(--ink-2);
+}
+
+// ---------------------------------------------------------------- Postcard
+
+.postcard {
+    margin: 8px 8px 12px;
+    padding: 12px 12px 18px;
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+    transform: rotate(-2deg);
+
+    @include lg {
+        grid-area: postcard;
+        align-self: center;
+        margin: 8px 24px;
+    }
+}
+
+.postcardArt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--cover-gradient);
+    border-radius: 6px;
+
+    &::before {
+        position: absolute;
+        right: -10%;
+        bottom: -30%;
+        left: -10%;
+        height: 60%;
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 50%;
+        content: "";
+    }
+
+    span {
+        font-size: clamp(4rem, 18vw, 6.5rem);
+        filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.3));
+    }
+}
+
+.postcardCaption {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 14px 4px 0;
+
+    strong {
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    span {
+        @include eyebrow;
+
+        color: var(--ink-3);
+    }
+}
+
+// ---------------------------------------------------------------- Tally
+
+.tally {
+    @include card;
+
+    display: grid;
+    gap: 14px;
+    align-content: center;
+    padding: 24px;
+    text-align: center;
+
+    @include lg {
+        grid-area: tally;
+    }
+}
+
+.tallyTop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+.tallyAmount {
+    font-size: clamp(2.8rem, 11vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+
+.tallyBody {
+    max-width: 36ch;
+    margin: 0 auto;
+    color: var(--ink-2);
+}
+
+.tallyCrew {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    font-weight: 750;
+}
+
+// ---------------------------------------------------------------- Highlights
+
+.highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+        grid-column: 1 / -1;
+    }
+
+    @include lg {
+        grid-area: highlights;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+.highlight {
+    @include card;
+
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+
+    strong {
+        overflow: hidden;
+        font-size: 1.2rem;
+        font-weight: 800;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+.highlightIcon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 14px;
+}
+
+.highlightLabel {
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.highlightNote {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+// ---------------------------------------------------------------- Per-day chart
+
+.daysCard {
+    display: flex;
+    flex-direction: column;
+
+    @include md {
+        grid-column: 1 / -1;
+    }
+
+    @include lg {
+        grid-area: days;
+    }
+}
+
+.days {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    align-items: stretch;
+    min-height: 220px;
+    padding-top: 4px;
+}
+
+.dayColumn {
+    display: grid;
+    flex: 1;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
+    min-width: 0;
+    text-align: center;
+}
+
+.dayValue {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    visibility: hidden;
+
+    &[data-visible] {
+        visibility: visible;
+    }
+
+    .dayColumn:hover & {
+        visibility: visible;
+    }
+}
+
+.dayTrack {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.dayBar {
+    width: 100%;
+    max-width: 44px;
+    height: var(--height);
+    min-height: 4px;
+    background: var(--chart-bar-muted);
+    border-radius: 4px 4px 0 0;
+    transition: background 0.15s;
+
+    &[data-max] {
+        background: var(--chart-bar);
+    }
+
+    .dayColumn:hover & {
+        background: var(--chart-bar);
+    }
+}
+
+.dayLabel {
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 0.72rem;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.categoriesCard {
+    @include md {
+        grid-column: 1 / -1;
+    }
+
+    @include lg {
+        grid-area: categories;
+    }
+}
+
+// ---------------------------------------------------------------- Actions
+
+.actions {
+    display: grid;
+    gap: 12px;
+
+    @include md {
+        grid-template-columns: 1fr 1fr;
+        grid-column: 1 / -1;
+    }
+
+    @include lg {
+        grid-area: actions;
+    }
+}

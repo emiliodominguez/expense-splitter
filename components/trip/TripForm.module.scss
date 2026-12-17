@@ -1,0 +1,222 @@
+@use "../../styles/mixins" as *;
+
+.form {
+    display: grid;
+    gap: 20px;
+}
+
+.columns {
+    display: grid;
+    gap: 16px;
+
+    @include lg {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+.card {
+    @include card;
+
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+
+    @include md {
+        padding: 24px;
+    }
+}
+
+.cardTitle {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fieldset {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.emojiGrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.emoji {
+    cursor: pointer;
+
+    input {
+        @include visually-hidden;
+    }
+
+    span[aria-hidden] {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        font-size: 1.5rem;
+        background: var(--surface-2);
+        border: 2px solid transparent;
+        border-radius: var(--radius-sm);
+        transition:
+            border-color 0.15s,
+            transform 0.15s var(--ease-out);
+    }
+
+    input:checked + span {
+        background: var(--primary-soft);
+        border-color: var(--primary);
+        transform: scale(1.06);
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+}
+
+.covers {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.cover {
+    cursor: pointer;
+
+    input {
+        @include visually-hidden;
+    }
+}
+
+.coverSwatch {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    color: transparent;
+    background: var(--cover-gradient);
+    border-radius: 50%;
+    transition:
+        transform 0.15s var(--ease-out),
+        box-shadow 0.15s;
+
+    input:checked + & {
+        color: #fff;
+        box-shadow:
+            0 0 0 3px var(--surface),
+            0 0 0 5px var(--ink);
+        transform: scale(1.05);
+    }
+
+    input:focus-visible + & {
+        outline: 2px solid var(--focus);
+        outline-offset: 4px;
+    }
+}
+
+.preview {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 88px;
+    padding: 16px 20px;
+    color: #fff;
+    background: var(--cover-gradient);
+    border-radius: var(--radius-md);
+
+    span {
+        font-size: 2.4rem;
+    }
+
+    strong {
+        overflow: hidden;
+        font-size: 1.3rem;
+        font-weight: 800;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+}
+
+.peopleCard {
+    justify-items: start;
+
+    @include lg {
+        grid-column: 1 / -1;
+    }
+}
+
+.people {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include lg {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.person {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.youTag {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    color: var(--lime-ink);
+    font-size: 0.8rem;
+    font-weight: 800;
+    background: var(--lime);
+    border-radius: var(--radius-pill);
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.submit {
+    @include below-lg {
+        width: 100%;
+    }
+}
+
+.error {
+    flex: 1;
+    padding: 12px 16px;
+    color: var(--negative);
+    font-weight: 700;
+    background: var(--negative-soft);
+    border-radius: var(--radius-md);
+}
+
+.success {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--positive);
+    font-weight: 700;
+}

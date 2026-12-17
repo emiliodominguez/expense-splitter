@@ -1,0 +1,226 @@
+@use "../../styles/mixins" as *;
+
+.card {
+    @include card;
+
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+
+    @include md {
+        padding: 22px 24px;
+    }
+}
+
+.eyebrow {
+    @include eyebrow;
+
+    color: var(--ink-2);
+}
+
+.muted {
+    color: var(--ink-3);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.empty {
+    padding: 20px 0;
+    color: var(--ink-3);
+    text-align: center;
+}
+
+.positive {
+    color: var(--positive);
+}
+
+// ---------------------------------------------------------------- Spend card
+
+.spendRow {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.spendIcon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 50%;
+}
+
+.spendText {
+    flex: 1;
+    min-width: 0;
+}
+
+.spendAmount {
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.spendAside {
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+    text-align: right;
+}
+
+.progress {
+    height: 10px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+
+    span {
+        display: block;
+        height: 100%;
+        background: var(--lime-strong);
+        border-radius: inherit;
+        transition: width 0.6s var(--ease-out);
+    }
+
+    &[data-status="close"] span {
+        background: var(--primary);
+    }
+
+    &[data-status="over"] span {
+        background: var(--negative);
+    }
+}
+
+// ---------------------------------------------------------------- Activity
+
+.activity {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li + li {
+        border-top: 1px solid var(--line);
+    }
+}
+
+.activityItem {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 4px;
+    border-radius: var(--radius-sm);
+
+    @at-root a#{&} {
+        @include hover {
+            background: var(--surface-2);
+        }
+    }
+}
+
+.settleIcon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: var(--positive);
+    background: var(--positive-soft);
+    border-radius: 14px;
+}
+
+.activityText {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.activityTitle {
+    overflow: hidden;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.activityMeta {
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.activityAmount {
+    flex-shrink: 0;
+    font-weight: 800;
+}
+
+// ---------------------------------------------------------------- Category bars
+
+.bars {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.barBody {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+}
+
+.barLabels {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.barName {
+    overflow: hidden;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.barValue {
+    flex-shrink: 0;
+    font-weight: 800;
+}
+
+.barPercent {
+    margin-left: 6px;
+    color: var(--ink-3);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.barTrack {
+    display: block;
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 4px;
+}
+
+.barFill {
+    display: block;
+    width: var(--fill);
+    min-width: 6px;
+    height: 100%;
+    background: var(--chart-bar);
+    border-radius: 4px;
+}

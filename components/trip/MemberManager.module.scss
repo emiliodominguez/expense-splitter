@@ -1,0 +1,53 @@
+@use "../../styles/mixins" as *;
+
+.manager {
+    display: grid;
+    gap: 14px;
+}
+
+.list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+
+    & + & {
+        border-top: 1px solid var(--line);
+    }
+}
+
+.name {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+
+    small {
+        display: inline;
+        color: var(--ink-3);
+        font-weight: 600;
+    }
+}
+
+.error {
+    color: var(--negative);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.add {
+    display: flex;
+    gap: 8px;
+
+    input {
+        flex: 1;
+        min-width: 0;
+    }
+}

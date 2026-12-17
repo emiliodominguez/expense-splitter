@@ -1,0 +1,474 @@
+@use "../../styles/mixins" as *;
+
+.wrapper {
+    display: grid;
+    gap: 16px;
+}
+
+.form {
+    display: grid;
+    gap: 16px;
+
+    @include lg {
+        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+.columnMain,
+.columnSide {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+
+    @include lg {
+        gap: 20px;
+    }
+}
+
+.columnSide {
+    @include lg {
+        position: sticky;
+        top: 36px;
+    }
+}
+
+// ---------------------------------------------------------------- Amount card
+
+.amountCard {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    padding: 24px 20px 20px;
+    color: var(--night-ink);
+    text-align: center;
+    background: var(--night);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.amountLabel {
+    @include eyebrow;
+
+    color: var(--night-ink-2);
+}
+
+.amountRow {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    justify-content: center;
+    max-width: 100%;
+    color: var(--lime);
+}
+
+.currency {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+    font-weight: 800;
+}
+
+.amountInput {
+    width: 7ch;
+    min-width: 1.2ch;
+    max-width: 100%;
+
+    @supports (field-sizing: content) {
+        width: auto;
+        field-sizing: content;
+    }
+
+    padding: 0;
+    color: var(--lime);
+    font-size: clamp(2.8rem, 12vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    outline: none;
+    caret-color: var(--lime);
+
+    &::placeholder {
+        color: rgba(216, 242, 91, 0.35);
+    }
+
+    &[aria-invalid="true"] {
+        text-decoration: underline wavy #ff9a62;
+    }
+}
+
+.titleField {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    padding: 4px 6px 4px 16px;
+    color: var(--primary);
+    background: var(--night-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+
+    &:focus-within {
+        border-color: var(--primary);
+    }
+}
+
+.titleInput {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    color: var(--night-ink);
+    font-weight: 650;
+    background: transparent;
+    border: 0;
+    outline: none;
+
+    &::placeholder {
+        color: var(--night-ink-2);
+    }
+}
+
+// ---------------------------------------------------------------- Sections
+
+.section {
+    @include card;
+
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+
+    @include md {
+        padding: 20px 22px;
+    }
+}
+
+.sectionTitle {
+    float: left;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 0;
+    font-weight: 800;
+
+    + * {
+        clear: both;
+    }
+}
+
+.chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 -18px;
+    padding: 2px 18px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    @include md {
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.chip {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 16px 5px 5px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+
+    input {
+        @include visually-hidden;
+    }
+
+    @include hover {
+        border-color: var(--line-strong);
+    }
+
+    &:has(input:checked) {
+        color: var(--primary-ink);
+        background: var(--primary);
+        box-shadow: var(--shadow-primary);
+    }
+
+    &:has(input:focus-visible) {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+}
+
+.details {
+    display: grid;
+    gap: 14px;
+
+    @include md {
+        grid-template-columns: 200px minmax(0, 1fr);
+    }
+}
+
+// ---------------------------------------------------------------- Split
+
+.splitCard {
+    display: grid;
+    gap: 16px;
+}
+
+.splitHeader {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.splitTitle {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    padding: 0;
+    font-weight: 800;
+}
+
+.count {
+    padding: 3px 10px;
+    color: var(--primary-soft-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--primary-soft);
+    border-radius: var(--radius-pill);
+}
+
+.linkButton {
+    @include reset-button;
+
+    padding: 6px 12px;
+    color: var(--negative);
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--negative-soft);
+    border-radius: var(--radius-pill);
+}
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 12px 6px;
+}
+
+.person {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    text-align: center;
+    cursor: pointer;
+
+    input {
+        @include visually-hidden;
+    }
+
+    &:has(input:focus-visible) .personAvatar {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+    }
+}
+
+.personAvatar {
+    position: relative;
+    border-radius: 50%;
+    opacity: 0.4;
+    filter: grayscale(0.6);
+    transition:
+        opacity 0.15s,
+        filter 0.15s,
+        transform 0.2s var(--ease-out);
+
+    .person:has(input:checked) & {
+        opacity: 1;
+        filter: none;
+        transform: scale(1.04);
+    }
+}
+
+.personCheck {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: #fff;
+    background: var(--primary);
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+
+    .person:has(input:checked) & {
+        display: grid;
+    }
+}
+
+.personName {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.82rem;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+
+    label {
+        cursor: pointer;
+    }
+
+    input {
+        @include visually-hidden;
+    }
+
+    span {
+        display: grid;
+        place-items: center;
+        min-height: 40px;
+        color: var(--ink-2);
+        font-size: 0.9rem;
+        font-weight: 700;
+        border-radius: var(--radius-pill);
+        transition:
+            background 0.15s,
+            color 0.15s;
+    }
+
+    input:checked + span {
+        color: var(--night-ink);
+        background: var(--night);
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--focus);
+    }
+}
+
+.exactList {
+    display: grid;
+    gap: 8px;
+}
+
+.exactRow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.exactName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.exactInput {
+    width: 120px;
+    min-height: 42px;
+    text-align: right;
+}
+
+// ---------------------------------------------------------------- Summary
+
+.summary {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    color: var(--lime-ink);
+    background: var(--lime);
+    border-radius: var(--radius-lg);
+}
+
+.summaryRow {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.summaryLabel {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.summaryFormula {
+    font-weight: 800;
+    text-align: right;
+}
+
+.summaryEyebrow {
+    @include eyebrow;
+
+    display: block;
+    opacity: 0.7;
+}
+
+.summaryCaption {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.summaryValue {
+    font-size: clamp(1.8rem, 7vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+
+    &[data-state="off"] {
+        color: #8a2c00;
+    }
+}
+
+.summaryNote {
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+.error {
+    padding: 12px 16px;
+    color: var(--negative);
+    font-weight: 700;
+    background: var(--negative-soft);
+    border-radius: var(--radius-md);
+}
+
+.deleteForm {
+    display: flex;
+    justify-content: center;
+
+    @include lg {
+        justify-content: flex-start;
+    }
+}

@@ -1,0 +1,75 @@
+@use "../../../styles/mixins" as *;
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    @include md {
+        gap: 20px;
+    }
+
+    @include lg {
+        grid-template-areas:
+            "cover balance"
+            "cover cta"
+            "activity spend"
+            "activity categories";
+        grid-template-rows: auto 1fr auto auto;
+        grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+.cover {
+    @include lg {
+        grid-area: cover;
+        align-self: stretch;
+
+        > * {
+            height: 100%;
+        }
+    }
+}
+
+.balance {
+    @include lg {
+        grid-area: balance;
+    }
+}
+
+.cta {
+    @include lg {
+        grid-area: cta;
+        align-self: end;
+    }
+}
+
+.spend {
+    @include lg {
+        grid-area: spend;
+    }
+}
+
+.panel {
+    @include card;
+
+    padding: 20px;
+
+    @include md {
+        padding: 24px;
+    }
+}
+
+.activity {
+    @include lg {
+        grid-area: activity;
+    }
+}
+
+.categories {
+    @include lg {
+        grid-area: categories;
+    }
+}

@@ -1,0 +1,216 @@
+@use "../../styles/mixins" as *;
+
+.shell {
+    min-height: 100dvh;
+
+    @include lg {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+}
+
+// ---------------------------------------------------------------- Sidebar (lg+)
+
+.sidebar {
+    display: none;
+
+    @include lg {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        height: 100dvh;
+        padding: 26px 20px;
+        overflow-y: auto;
+        background: color-mix(in srgb, var(--surface) 72%, transparent);
+        border-right: 1px solid var(--line);
+        backdrop-filter: blur(20px);
+    }
+}
+
+.brand {
+    padding: 0 6px;
+}
+
+.current {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 64px;
+    padding: 12px 14px;
+    overflow: hidden;
+    color: #fff;
+    border-radius: var(--radius-md);
+    background: var(--cover-gradient);
+}
+
+.currentEmoji {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    font-size: 1.4rem;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+}
+
+.currentName {
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+}
+
+.switcher {
+    display: grid;
+    gap: 2px;
+}
+
+.switcherTitle {
+    @include eyebrow;
+
+    margin-bottom: 6px;
+    padding: 0 8px;
+    color: var(--ink-3);
+}
+
+.switcherLink {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 8px;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+
+    @include hover {
+        color: var(--ink);
+        background: var(--surface-2);
+    }
+}
+
+.switcherEmoji {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    background: var(--cover-gradient);
+}
+
+.switcherName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebarFooter {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.footerLink {
+    padding: 0 8px;
+    color: var(--ink-3);
+    font-size: 0.88rem;
+    font-weight: 600;
+
+    @include hover {
+        color: var(--ink);
+    }
+}
+
+.viewer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 8px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+
+    @include hover {
+        background: var(--surface-2);
+    }
+}
+
+// ---------------------------------------------------------------- Main
+
+.main {
+    min-width: 0;
+}
+
+.mobileHeader {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+
+    @include lg {
+        display: none;
+    }
+}
+
+.mobileBrand {
+    flex-shrink: 0;
+}
+
+.mobileTitle {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mobileViewer {
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.mobileViewerEmpty {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--primary-ink);
+    font-weight: 800;
+    background: var(--primary);
+    border-radius: 50%;
+}
+
+.content {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 16px calc(var(--tabbar-height) + 48px + var(--safe-bottom));
+
+    @include md {
+        padding-right: 28px;
+        padding-left: 28px;
+    }
+
+    @include lg {
+        padding: 36px 40px 64px;
+    }
+
+    @include xl {
+        padding-right: 56px;
+        padding-left: 56px;
+    }
+}
