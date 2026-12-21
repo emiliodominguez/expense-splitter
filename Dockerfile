@@ -1,4 +1,4 @@
-FROM node:26.15.0-bookworm-slim AS build
+FROM node:26.15.1-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
@@ -6,7 +6,7 @@ RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && pn
 COPY . .
 RUN pnpm build && pnpm prune --prod
 
-FROM node:26.15.0-bookworm-slim
+FROM node:26.15.1-bookworm-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 DATABASE_URL=file:/data/amigastos.db
 WORKDIR /app
 COPY --from=build /app/package.json /app/next.config.ts /app/tsconfig.json ./
