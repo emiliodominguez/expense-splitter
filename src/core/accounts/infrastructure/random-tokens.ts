@@ -2,8 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { type Opaque, opaqueText } from "#core/shared/domain/opaque";
 
-import type { AvatarKeys, ResetTokens, SecretTokens, SessionTokens } from "../application/ports";
+import type { AvatarKeys, Challenges, ResetTokens, SecretTokens, SessionTokens } from "../application/ports";
 import type { AvatarKey } from "../domain/avatar";
+import type { Challenge } from "../domain/passkey";
 
 const tokenBytes = 32;
 const avatarKeyBytes = 16;
@@ -42,5 +43,14 @@ export const randomResetTokens: ResetTokens = randomTokens();
 export const randomAvatarKeys: AvatarKeys = {
 	mint() {
 		return opaqueText<AvatarKey>(randomBytes(avatarKeyBytes).toString("base64url"));
+	},
+};
+
+/**
+ * The challenges passkey ceremonies answer: 256 random bits each.
+ */
+export const randomChallenges: Challenges = {
+	mint() {
+		return opaqueText<Challenge>(randomBytes(tokenBytes).toString("base64url"));
 	},
 };

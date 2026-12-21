@@ -10,11 +10,13 @@ import type { EmailAddress } from "../domain/email-address";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
 import type { PaymentAlias } from "../domain/payment-alias";
 import { isResetLive, mayMailAgain, resetRequestedAt, type ResetToken } from "../domain/reset";
-import { checkSession, sessionExpiry, type SessionToken } from "../domain/session";
+import { checkSession, type SessionToken } from "../domain/session";
 import type {
 	AccountStore,
 	AvatarKeys,
 	AvatarStore,
+	CeremonyStore,
+	PasskeyStore,
 	PasswordHasher,
 	ResetCourier,
 	ResetStore,
@@ -22,6 +24,9 @@ import type {
 	SessionStore,
 	SessionTokens,
 } from "./ports";
+import type { SignedIn } from "./sessions";
+
+export type { SignedIn } from "./sessions";
 
 /**
  * What the account service is assembled from.
@@ -32,8 +37,11 @@ export interface AccountServiceParts {
 	readonly resets: ResetStore;
 	readonly avatars: AvatarStore;
 	readonly avatarKeys: AvatarKeys;
+	readonly passkeys: PasskeyStore;
+	readonly ceremonies: CeremonyStore;
 	readonly hasher: PasswordHasher;
 	readonly tokens: SessionTokens;
+	readonly openSession: (account: Account) => SignedIn;
 	readonly resetTokens: ResetTokens;
 	/**
 	 * How reset links reach their mailbox, when the server can send mail. Without it nobody can ask for one.
@@ -65,15 +73,6 @@ export interface SignUp {
 }
 
 /**
- * A device that has just signed in: whose account it is, and the token it must present from now on. The token exists
- * only here; it cannot be read back later.
- */
-export interface SignedIn {
-	readonly account: Account;
-	readonly token: SessionToken;
-}
-
-/**
  * A request that presented a live session.
  */
 export interface Authenticated {
@@ -94,8 +93,8 @@ export interface AccountService {
 	 */
 	isSessionLive(sessionId: SessionId): boolean;
 	/**
-	 * Forget the sessions that have ended and the reset links that stopped working, so what nobody presents again does
-	 * not pile up.
+	 * Forget the sessions that have ended, the reset links that stopped working and the passkey ceremonies nobody
+	 * answered, so what nobody presents again does not pile up.
 	 */
 	purgeExpired(): void;
 	/**
@@ -104,7 +103,7 @@ export interface AccountService {
 	requestPasswordReset(email: EmailAddress): Result<void, { readonly kind: "reset-unavailable" }>;
 	/**
 	 * Choose a new password with a mailed link. The link works once; every device signed in with the old password is
-	 * signed out, and the one that followed the link is signed in.
+	 * signed out, every passkey stops working, and the one that followed the link is signed in.
 	 */
 	resetPassword(token: ResetToken, next: NewPassword): Promise<Result<SignedIn, { readonly kind: "invalid-reset" }>>;
 	updateProfile(accountId: AccountId, change: ProfileChange): Result<Account, { readonly kind: "not-signed-in" }>;
@@ -156,8 +155,11 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 		resets,
 		avatars,
 		avatarKeys,
+		passkeys,
+		ceremonies,
 		hasher,
 		tokens,
+		openSession,
 		resetTokens,
 		courier,
 		ids,
@@ -166,20 +168,6 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 		decoyHash,
 		onAccountDeleted,
 	} = parts;
-
-	/**
-	 * Start a session for an account and hand out its token.
-	 *
-	 * @param account - Whose session it is.
-	 * @returns The account with the new token.
-	 */
-	function openSession(account: Account): SignedIn {
-		const token = tokens.mint();
-
-		sessions.insert({ id: ids.next<SessionId>(), accountId: account.id, expiresAt: sessionExpiry(clock()) }, tokens.hash(token));
-
-		return { account, token };
-	}
 
 	/**
 	 * Change something about an account and read the account back, as one step.
@@ -276,6 +264,7 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 
 			sessions.deleteExpired(now);
 			resets.deleteExpired(now);
+			ceremonies.deleteExpired(now);
 		},
 
 		requestPasswordReset(email) {
@@ -332,6 +321,8 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 
 				accounts.updatePasswordHash(stored.value.account.id, passwordHash);
 				sessions.deleteAll(stored.value.account.id);
+				// Whoever asks for a link may have lost the account to someone: no key made before the link opens it after.
+				passkeys.deleteAll(stored.value.account.id);
 
 				return succeed(openSession(stored.value.account));
 			});

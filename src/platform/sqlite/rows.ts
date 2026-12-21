@@ -40,6 +40,23 @@ export function integer(row: Row, column: string): bigint {
 }
 
 /**
+ * Read a column of bytes.
+ *
+ * @param row - Row read from the database.
+ * @param column - Column name.
+ * @returns The bytes.
+ */
+export function bytes(row: Row, column: string): Uint8Array {
+	const value = row[column];
+
+	if (!(value instanceof Uint8Array)) {
+		throw new TypeError(`Column ${column} is not bytes.`);
+	}
+
+	return value;
+}
+
+/**
  * Read a text column that may hold nothing.
  *
  * @param row - Row read from the database.

@@ -47,6 +47,13 @@
 	flex: 1;
 }
 
+// A row's name with a line about it underneath.
+.row-text {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+
 .row-field {
 	flex-shrink: 0;
 	width: var(--entry-width);

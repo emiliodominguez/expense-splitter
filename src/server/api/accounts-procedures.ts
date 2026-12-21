@@ -34,7 +34,7 @@ type AccountsRunners = Pick<Runners, Extract<keyof Runners, `accounts/${string}`
  * @param account - The account.
  * @returns Its public form.
  */
-function toDto(account: Account): AccountDto {
+export function toAccountDto(account: Account): AccountDto {
 	return {
 		id: account.id,
 		email: account.email,
@@ -52,7 +52,7 @@ function toDto(account: Account): AccountDto {
  * @returns The answer, starting the session.
  */
 function signedInAnswer(signedIn: SignedIn): Result<Answer<"accounts/sign-up" | "accounts/sign-in" | "accounts/reset-password">, never> {
-	return succeed({ value: toDto(signedIn.account), session: { kind: "start", token: signedIn.token } });
+	return succeed({ value: toAccountDto(signedIn.account), session: { kind: "start", token: signedIn.token } });
 }
 
 /**
@@ -187,7 +187,7 @@ function passwordCheckFailure(kind: "wrong-password" | "not-signed-in"): Failure
 export function createAccountsRunners(accounts: AccountService): AccountsRunners {
 	return {
 		"accounts/session": publicProcedure("accounts/session", function session(_input, caller) {
-			return answer(caller.found ? { kind: "signed-in", account: toDto(caller.value.account) } : { kind: "signed-out" });
+			return answer(caller.found ? { kind: "signed-in", account: toAccountDto(caller.value.account) } : { kind: "signed-out" });
 		}),
 
 		"accounts/sign-up": publicProcedure("accounts/sign-up", async function signUp(input) {
@@ -249,7 +249,7 @@ export function createAccountsRunners(accounts: AccountService): AccountsRunners
 
 			const updated = accounts.updateProfile(caller.account.id, { name: name.value, locale: input.locale, paymentAlias: paymentAlias.value });
 
-			return updated.ok ? answer(toDto(updated.value)) : fail(notSignedIn);
+			return updated.ok ? answer(toAccountDto(updated.value)) : fail(notSignedIn);
 		}),
 
 		"accounts/set-avatar": accountProcedure("accounts/set-avatar", function setAvatar(input, caller) {
@@ -261,13 +261,13 @@ export function createAccountsRunners(accounts: AccountService): AccountsRunners
 
 			const worn = accounts.setAvatar(caller.account.id, avatar.value);
 
-			return worn.ok ? answer(toDto(worn.value)) : fail(notSignedIn);
+			return worn.ok ? answer(toAccountDto(worn.value)) : fail(notSignedIn);
 		}),
 
 		"accounts/remove-avatar": accountProcedure("accounts/remove-avatar", function removeAvatar(_input, caller) {
 			const bare = accounts.removeAvatar(caller.account.id);
 
-			return bare.ok ? answer(toDto(bare.value)) : fail(notSignedIn);
+			return bare.ok ? answer(toAccountDto(bare.value)) : fail(notSignedIn);
 		}),
 
 		"accounts/change-password": accountProcedure("accounts/change-password", async function changePassword(input, caller) {

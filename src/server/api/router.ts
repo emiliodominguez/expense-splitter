@@ -54,6 +54,10 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 	"errors.reset-unavailable": 503,
 	"errors.invalid-reset": 410,
 	"errors.invalid-subscription": 422,
+	"errors.invalid-passkey": 422,
+	"errors.invalid-passkey-name": 422,
+	"errors.too-many-passkeys": 409,
+	"errors.passkey-refused": 401,
 	"errors.invalid-group-name": 422,
 	"errors.invalid-description": 422,
 	"errors.invalid-note": 422,
@@ -78,7 +82,8 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 	"errors.last-member": 409,
 };
 
-// Procedures that check a password: the ones worth guessing at, so the ones a client may only try so often.
+// Procedures that check a password or a passkey: the ones worth guessing at, so the ones a client may only try so
+// often. Starting a sign-in with a passkey is one of them, since each start is kept until it is answered or runs out.
 const passwordProcedures = new Set([
 	"accounts/sign-in",
 	"accounts/sign-up",
@@ -86,6 +91,9 @@ const passwordProcedures = new Set([
 	"accounts/delete",
 	"accounts/request-reset",
 	"accounts/reset-password",
+	"passkeys/begin-add",
+	"passkeys/begin-sign-in",
+	"passkeys/sign-in",
 ]);
 
 /**

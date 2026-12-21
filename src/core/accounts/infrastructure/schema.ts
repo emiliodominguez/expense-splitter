@@ -59,4 +59,30 @@ export const accountsMigrations: readonly Migration[] = [
 			) STRICT;
 		`,
 	},
+	{
+		// Passkeys, by what their authenticator calls them, and the ceremonies started and not yet answered: one that adds
+		// a passkey names its account, one that signs in names none.
+		id: "0010-passkeys",
+		sql: `
+			CREATE TABLE passkeys (
+				id TEXT PRIMARY KEY CHECK (length(id) > 0),
+				account_id TEXT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+				public_key BLOB NOT NULL CHECK (length(public_key) > 0),
+				algorithm TEXT NOT NULL CHECK (algorithm IN ('ES256', 'RS256')),
+				counter INTEGER NOT NULL CHECK (counter >= 0),
+				name TEXT NOT NULL CHECK (length(name) > 0),
+				sequence INTEGER NOT NULL UNIQUE,
+				created_at TEXT NOT NULL,
+				last_used_at TEXT
+			) STRICT;
+
+			CREATE INDEX passkeys_by_account ON passkeys (account_id);
+
+			CREATE TABLE passkey_ceremonies (
+				challenge TEXT PRIMARY KEY,
+				account_id TEXT REFERENCES accounts (id) ON DELETE CASCADE,
+				expires_at TEXT NOT NULL
+			) STRICT;
+		`,
+	},
 ];

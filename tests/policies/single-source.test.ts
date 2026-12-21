@@ -17,6 +17,7 @@ import {
 	splitSchema,
 } from "#contracts/groups";
 import { limits } from "#contracts/limits";
+import { passkeysProcedures } from "#contracts/passkeys";
 import { failureCodes, failureSchema, localeSchema } from "#contracts/system";
 import {
 	accountLocales,
@@ -24,6 +25,8 @@ import {
 	avatarMaxBytes,
 	avatarTypes,
 	displayNameMaxLength,
+	passkeyAlgorithms,
+	passkeyNameMaxLength,
 	passwordMinLength,
 	paymentAliasMaxLength,
 } from "#core/accounts/index";
@@ -45,6 +48,7 @@ import {
 import { devicePublicKeyBytes, deviceSecretBytes, notificationsMigrations } from "#core/notifications/index";
 import { catalogMessages } from "#locales/translator";
 import { locales } from "#locales/types";
+import { keyAlgorithms, publicKeyMaxBytes } from "#platform/passkeys/webauthn";
 import { publicKeyBytes, secretBytes } from "#platform/push/web-push";
 
 import { failureStatus, maxBodyBytes } from "../../src/server/api/router";
@@ -215,6 +219,7 @@ describe("limits the interface holds people to", () => {
 			passwordMinLength,
 			paymentAliasMaxLength,
 			avatarMaxBytes,
+			passkeyNameMaxLength,
 			maxItems,
 			wholeBasisPoints: Number(wholeBasisPoints),
 		});
@@ -244,6 +249,21 @@ describe("the keys of a device to notify", () => {
 
 		expect(sql).toContain(`length(public_key) = ${devicePublicKeyBytes}`);
 		expect(sql).toContain(`length(secret) = ${deviceSecretBytes}`);
+	});
+});
+
+describe("the kinds of key a passkey signs with", () => {
+	test("are the same in the domain, in the verifier and in what is stored", () => {
+		const stored = /algorithm IN \(([^)]+)\)/u.exec(accountsMigrations.map((migration) => migration.sql).join("\n"))?.[1];
+
+		expect(Object.keys(keyAlgorithms)).toEqual([...passkeyAlgorithms]);
+		expect(stored?.split(",").map((kind) => kind.trim().replaceAll("'", ""))).toEqual([...passkeyAlgorithms]);
+	});
+
+	test("fit, at their heaviest and written as text, in what a request may carry of them", () => {
+		const input = passkeysProcedures["passkeys/add"].input.shape.publicKey;
+
+		expect(input.safeParse("A".repeat(Math.ceil((publicKeyMaxBytes * 4) / 3))).success).toBe(true);
 	});
 });
 

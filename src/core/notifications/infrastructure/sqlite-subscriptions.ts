@@ -2,27 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { asIdentifier, type SessionId } from "#core/shared/domain/identifiers";
 import { opaqueText } from "#core/shared/domain/opaque";
-import { type Row, text } from "#platform/sqlite/rows";
+import { bytes, type Row, text } from "#platform/sqlite/rows";
 
 import type { KeptDevice, SubscriptionStore } from "../application/ports";
 import type { PushEndpoint } from "../domain/subscription";
-
-/**
- * Read a column of bytes.
- *
- * @param row - Row read from the database.
- * @param column - Column name.
- * @returns The bytes.
- */
-function bytes(row: Row, column: string): Uint8Array {
-	const value = row[column];
-
-	if (!(value instanceof Uint8Array)) {
-		throw new TypeError(`Column ${column} is not bytes.`);
-	}
-
-	return value;
-}
 
 /**
  * Read a stored device. What it holds was checked when it was written.

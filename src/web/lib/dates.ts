@@ -6,9 +6,19 @@ import type { Locale } from "#locales/types";
  * @returns The day.
  */
 export function today(): string {
-	const now = new Date();
+	return dayOf(new Date().toISOString());
+}
 
-	return [String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+/**
+ * The calendar day a moment falls on where the person is.
+ *
+ * @param moment - The moment, as ISO 8601 text.
+ * @returns The day as `YYYY-MM-DD`.
+ */
+export function dayOf(moment: string): string {
+	const at = new Date(moment);
+
+	return [String(at.getFullYear()), String(at.getMonth() + 1).padStart(2, "0"), String(at.getDate()).padStart(2, "0")].join("-");
 }
 
 /**

@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import type { AccountDto } from "#contracts/accounts";
 import { limits } from "#contracts/limits";
 import { resetPath } from "#contracts/paths";
 
@@ -7,9 +8,10 @@ import { Button } from "../components/button";
 import { Segmented } from "../components/choice";
 import { TextField } from "../components/field";
 import { Problem } from "../components/money";
-import { call, troubleMessage } from "../lib/api";
+import { call, type Outcome, troubleMessage } from "../lib/api";
 import { useTranslation } from "../lib/i18n";
 import { usePageTitle } from "../lib/page";
+import { canUsePasskeys, signInWithPasskey } from "../lib/passkeys";
 import { Link } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTask } from "../lib/task";
@@ -33,6 +35,7 @@ export function AuthScreen({ invited }: { readonly invited: boolean }): ReactNod
 	const [email, setEmail] = useState("");
 	const [name, setName] = useState("");
 	const [password, setPassword] = useState("");
+	const [dismissed, setDismissed] = useState(false);
 
 	usePageTitle();
 
@@ -47,6 +50,7 @@ export function AuthScreen({ invited }: { readonly invited: boolean }): ReactNod
 				className={styles["form"]}
 				onSubmit={function submit(event) {
 					event.preventDefault();
+					setDismissed(false);
 
 					task.run(function ask() {
 						return mode === "sign-in"
@@ -81,6 +85,38 @@ export function AuthScreen({ invited }: { readonly invited: boolean }): ReactNod
 				<Button kind="primary" type="submit" busy={task.busy} wide>
 					{t(mode === "sign-in" ? "auth.sign-in" : "auth.sign-up")}
 				</Button>
+				{mode === "sign-in" && canUsePasskeys() ? (
+					<Button
+						busy={task.busy}
+						wide
+						onPress={function withPasskey() {
+							setDismissed(false);
+
+							task.run(
+								async function ask(): Promise<Outcome<AccountDto | undefined>> {
+									const ended = await signInWithPasskey();
+
+									if (ended.kind !== "cancelled") {
+										return ended;
+									}
+
+									setDismissed(true);
+
+									// Nothing was asked of the server that it refused: the person closed the device's own question.
+									return { kind: "ok", value: undefined };
+								},
+								function enter(account) {
+									if (account) {
+										session.signedIn(account);
+									}
+								},
+							);
+						}}
+					>
+						{t("passkeys.sign-in")}
+					</Button>
+				) : undefined}
+				{dismissed ? <output className={styles["body"]}>{t("passkeys.cancelled")}</output> : undefined}
 				{mode === "sign-in" ? <Link to={resetPath}>{t("auth.forgot")}</Link> : undefined}
 			</form>
 		</main>

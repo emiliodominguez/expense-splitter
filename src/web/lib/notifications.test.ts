@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { fromBase64Url, type NotifyFacts, notifyStateOf } from "./notifications";
+import { fromBase64Url, toBase64Url } from "./base64url";
+import { type NotifyFacts, notifyStateOf } from "./notifications";
 
 const able: NotifyFacts = { supported: true, appleTouch: false, standalone: false, permission: "default", subscribed: false };
 
@@ -25,6 +26,8 @@ describe("a key in base64url", () => {
 	test("is read to its bytes, whatever marks it uses", () => {
 		expect([...fromBase64Url("BP_-AA")]).toEqual([0x04, 0xff, 0xfe, 0x00]);
 		expect([...fromBase64Url("")]).toEqual([]);
+		expect(toBase64Url(new Uint8Array([0x04, 0xff, 0xfe, 0x00]))).toBe("BP_-AA");
+		expect(toBase64Url(new Uint8Array([0xfb, 0xff]).buffer)).toBe("-_8");
 	});
 
 	test("of a server is sixty-five bytes behind their marker", () => {

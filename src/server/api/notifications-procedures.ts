@@ -2,22 +2,10 @@ import { type NotificationService, type PushEndpoint, toDeviceSubscription } fro
 import { opaqueText } from "#core/shared/domain/opaque";
 import { fail } from "#core/shared/domain/result";
 
+import { bytesOf } from "./base64url";
 import { accountProcedure, answer, type Runners } from "./procedure";
 
 type NotificationsRunners = Pick<Runners, Extract<keyof Runners, `notifications/${string}`>>;
-
-// Base64url as browsers write keys: no padding.
-const base64url = /^[\w-]*$/u;
-
-/**
- * Read a key a browser wrote in base64url.
- *
- * @param text - The key as sent.
- * @returns Its bytes; none when the text is not base64url, which no key's size matches.
- */
-function bytesOf(text: string): Uint8Array {
-	return base64url.test(text) ? Buffer.from(text, "base64url") : new Uint8Array();
-}
 
 /**
  * The notification procedures: each reads its request into domain values and calls the service as the signed-in account.

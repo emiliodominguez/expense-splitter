@@ -9,6 +9,7 @@ import {
 	type DisplayName,
 	type EmailAddress,
 	type NewPassword,
+	type PasskeyService,
 	type PasswordAttempt,
 	type ResetToken,
 	type SignUp,
@@ -95,10 +96,16 @@ export function signUpOf(overrides: Partial<SignUp> = {}): SignUp {
 }
 
 /**
+ * The site the tests' passkeys are made for.
+ */
+export const testSite = { id: "localhost", origins: ["http://localhost:5173"] } as const;
+
+/**
  * The accounts context on a database of its own, with a clock the test moves and a hasher cheap enough to run often.
  */
 export interface AccountsHarness {
 	readonly accounts: AccountService;
+	readonly passkeys: PasskeyService;
 	readonly database: DatabaseSync;
 	/**
 	 * Every reset link handed to the courier, oldest first.
@@ -125,7 +132,7 @@ export async function createAccountsHarness(mail: "mail" | "no-mail" = "mail"): 
 
 	const mailed: { account: Account; token: ResetToken }[] = [];
 
-	const accounts = await createAccounts({
+	const { accounts, passkeys } = await createAccounts({
 		database,
 		hasher: createScryptHasher({ cost: 2 ** 4, blockSize: 8, parallelism: 1 }),
 		ids: randomIdentifiers,
@@ -139,11 +146,13 @@ export async function createAccountsHarness(mail: "mail" | "no-mail" = "mail"): 
 						},
 					})
 				: absent,
+		site: testSite,
 		onAccountDeleted: () => undefined,
 	});
 
 	return {
 		accounts,
+		passkeys,
 		database,
 		mailed,
 		advance(milliseconds) {

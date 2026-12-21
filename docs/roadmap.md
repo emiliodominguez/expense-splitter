@@ -74,4 +74,9 @@ Done:
   it stays signed in, an account is told on at most ten devices, and what a Splitwise import brings in tells nobody. On
   an iPhone the app has to be on the home screen first.
 
-Still to do: passkeys.
+- Passkeys: an account adds up to ten, each after typing its password, and signs in with any of them from the way in,
+  behind the device's fingerprint, face or screen lock. The server checks the browser's ceremony itself (WebAuthn, keys
+  ES256 and RS256, no library). Choosing a new password with a mailed link removes them all; changing it knowing the old
+  one keeps them.
+
+Every item of this phase is done.

@@ -20,6 +20,7 @@ import { usePageTitle } from "../lib/page";
 import { navigate } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTask } from "../lib/task";
+import { Passkeys } from "./passkeys";
 
 import styles from "./forms.module.scss";
 
@@ -387,6 +388,7 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 			<Picture account={account} />
 			<Profile account={account} />
 			<PasswordChange />
+			<Passkeys />
 			<Install />
 			<Notifications />
 			<section className={styles["section"]}>

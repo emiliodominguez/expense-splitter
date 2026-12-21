@@ -18,6 +18,7 @@ import { createAvatars } from "./api/avatars";
 import { createGroupsRunners } from "./api/groups-procedures";
 import { createGroupHub, createLive } from "./api/live";
 import { createNotificationsRunners } from "./api/notifications-procedures";
+import { createPasskeysRunners } from "./api/passkeys-procedures";
 import { indexRunners } from "./api/procedure";
 import { createRateLimiter, type RateLimit } from "./api/rate-limiter";
 import { createApi } from "./api/router";
@@ -185,13 +186,15 @@ export async function startApp(environment: Environment, version: string, log: L
 			? found(createResetCourier({ sender: createSmtpSender(environment.mail.value, systemClock), origin, log }))
 			: absent;
 
-		const accounts = await createAccounts({
+		const { accounts, passkeys } = await createAccounts({
 			database,
 			hasher: createScryptHasher(),
 			ids: randomIdentifiers,
 			clock: systemClock,
 			unitOfWork,
 			courier,
+			// A passkey is made for the host the app is opened at, and answers only on the app's own pages.
+			site: { id: new URL(origin).hostname, origins: environment.origins },
 			onAccountDeleted(accountId) {
 				groups.forgetAccount(accountId);
 				notifications.forgetAccount(accountId);
@@ -220,6 +223,7 @@ export async function startApp(environment: Environment, version: string, log: L
 			runners: indexRunners({
 				...createAccountsRunners(accounts),
 				...createNotificationsRunners(notifications),
+				...createPasskeysRunners(passkeys),
 				...createGroupsRunners(groups, {
 					aliasOf(accountId) {
 						return accounts.paymentAliasOf(accountId);

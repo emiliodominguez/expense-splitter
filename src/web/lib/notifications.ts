@@ -1,4 +1,5 @@
 import { call } from "./api";
+import { fromBase64Url } from "./base64url";
 import { isAppleTouch, isStandalone } from "./device-app";
 
 /**
@@ -47,20 +48,6 @@ export function notifyStateOf(facts: NotifyFacts): NotifyState {
 	}
 
 	return facts.permission === "granted" && facts.subscribed ? "on" : "off";
-}
-
-/**
- * Read a key written in base64url, as the server hands its own.
- *
- * @param text - The key.
- * @returns Its bytes.
- */
-export function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
-	const base64 = text.replaceAll("-", "+").replaceAll("_", "/");
-
-	return Uint8Array.from(atob(base64), function toByte(character) {
-		return character.codePointAt(0) ?? 0;
-	});
 }
 
 /**

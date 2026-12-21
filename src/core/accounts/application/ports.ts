@@ -5,6 +5,7 @@ import type { Result } from "#core/shared/domain/result";
 import type { Account, ProfileChange } from "../domain/account";
 import type { Avatar, AvatarKey } from "../domain/avatar";
 import type { EmailAddress } from "../domain/email-address";
+import type { Ceremony, Challenge, CredentialId, Passkey, PasskeyAlgorithm } from "../domain/passkey";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
 import type { PasswordReset, ResetToken, ResetTokenHash } from "../domain/reset";
 import type { Session, SessionToken, SessionTokenHash } from "../domain/session";
@@ -126,3 +127,109 @@ export interface SecretTokens<Token, Hash> {
 export type SessionTokens = SecretTokens<SessionToken, SessionTokenHash>;
 
 export type ResetTokens = SecretTokens<ResetToken, ResetTokenHash>;
+
+/**
+ * Where passkeys are kept.
+ */
+export interface PasskeyStore {
+	/**
+	 * Keep a new passkey. One already kept, by anyone, is not kept twice.
+	 */
+	insert(passkey: Passkey): Result<void, { readonly kind: "passkey-taken" }>;
+	/**
+	 * An account's passkeys, oldest first.
+	 */
+	listOf(accountId: AccountId): readonly Passkey[];
+	findById(id: CredentialId): Lookup<Passkey>;
+	/**
+	 * Note that a passkey signed someone in: when, and what its counter showed.
+	 */
+	markUsed(id: CredentialId, counter: number, at: Date): void;
+	deleteOf(accountId: AccountId, id: CredentialId): void;
+	/**
+	 * Remove every passkey of an account: whoever held one no longer gets in with it.
+	 */
+	deleteAll(accountId: AccountId): void;
+}
+
+/**
+ * Where started ceremonies wait to be answered.
+ */
+export interface CeremonyStore {
+	insert(ceremony: Ceremony): void;
+	/**
+	 * Use up the ceremony a challenge belongs to: it is handed over and forgotten in one step, so an answer works once.
+	 */
+	take(challenge: Challenge): Lookup<Ceremony>;
+	/**
+	 * Remove the ceremonies nobody answered in time.
+	 */
+	deleteExpired(now: Date): void;
+}
+
+/**
+ * Mints the challenges ceremonies answer, which nobody can guess.
+ */
+export interface Challenges {
+	mint(): Challenge;
+}
+
+/**
+ * What a browser hands over after making a passkey, as bytes.
+ */
+export interface PasskeyOffer {
+	readonly clientData: Uint8Array;
+	readonly authenticatorData: Uint8Array;
+	readonly publicKey: Uint8Array;
+	/**
+	 * The number browsers know the key's algorithm by.
+	 */
+	readonly algorithm: number;
+}
+
+/**
+ * What a browser hands over to prove a passkey is held, as bytes.
+ */
+export interface PasskeyProof {
+	readonly clientData: Uint8Array;
+	readonly authenticatorData: Uint8Array;
+	readonly signature: Uint8Array;
+}
+
+/**
+ * A new passkey whose ceremony was checked.
+ */
+export interface CheckedPasskey {
+	readonly id: CredentialId;
+	readonly publicKey: Uint8Array;
+	readonly algorithm: PasskeyAlgorithm;
+	readonly counter: number;
+}
+
+/**
+ * Checks what browsers hand over in a ceremony, for the site the app is.
+ */
+export interface PasskeyVerifier {
+	/**
+	 * The site passkeys are made for.
+	 */
+	readonly site: string;
+	/**
+	 * The numbers of the key algorithms taken, the preferred one first.
+	 */
+	readonly algorithms: readonly number[];
+	/**
+	 * The challenge an answer says it answers, before anything about it is checked.
+	 */
+	challengeOf(clientData: Uint8Array): Lookup<Challenge>;
+	checkOffer(offer: PasskeyOffer, challenge: Challenge): Result<CheckedPasskey, { readonly kind: "invalid-passkey" }>;
+	/**
+	 * Check a proof against the passkey it claims to come from. On success it says what the authenticator's counter shows
+	 * after this use.
+	 */
+	checkProof(
+		proof: PasskeyProof,
+		passkey: Passkey,
+		challenge: Challenge,
+	): Result<{ readonly counter: number }, { readonly kind: "invalid-passkey" }>;
+}

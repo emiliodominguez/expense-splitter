@@ -3,12 +3,13 @@ import type { z } from "zod";
 import { accountsProcedures } from "./accounts";
 import { groupsProcedures } from "./groups";
 import { notificationsProcedures } from "./notifications";
+import { passkeysProcedures } from "./passkeys";
 
 /**
  * Every procedure of the API, by name. A procedure is called with `POST /api/<name>` and a JSON body matching its
  * input; it answers its output with status 200, or a failure with the status of its code.
  */
-export const procedures = { ...accountsProcedures, ...groupsProcedures, ...notificationsProcedures } as const;
+export const procedures = { ...accountsProcedures, ...groupsProcedures, ...notificationsProcedures, ...passkeysProcedures } as const;
 
 export type ProcedureName = keyof typeof procedures;
 
