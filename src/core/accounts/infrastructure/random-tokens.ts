@@ -2,9 +2,11 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { type Opaque, opaqueText } from "#core/shared/domain/opaque";
 
-import type { ResetTokens, SecretTokens, SessionTokens } from "../application/ports";
+import type { AvatarKeys, ResetTokens, SecretTokens, SessionTokens } from "../application/ports";
+import type { AvatarKey } from "../domain/avatar";
 
 const tokenBytes = 32;
+const avatarKeyBytes = 16;
 
 /**
  * Tokens of 256 random bits, stored as their SHA-256. A fast hash is enough here: unlike a password, a token cannot be
@@ -33,3 +35,12 @@ export const randomSessionTokens: SessionTokens = randomTokens();
  * The tokens mailed to choose a new password.
  */
 export const randomResetTokens: ResetTokens = randomTokens();
+
+/**
+ * The keys pictures are fetched by: 128 random bits, enough that none is found by trying.
+ */
+export const randomAvatarKeys: AvatarKeys = {
+	mint() {
+		return opaqueText<AvatarKey>(randomBytes(avatarKeyBytes).toString("base64url"));
+	},
+};

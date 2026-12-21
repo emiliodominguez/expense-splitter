@@ -4,13 +4,24 @@ import { absent, type Lookup } from "#core/shared/domain/lookup";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 
 import type { Account, AccountLocale, ProfileChange } from "../domain/account";
+import type { Avatar, AvatarKey } from "../domain/avatar";
 import type { DisplayName } from "../domain/display-name";
 import type { EmailAddress } from "../domain/email-address";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
 import type { PaymentAlias } from "../domain/payment-alias";
 import { isResetLive, mayMailAgain, resetRequestedAt, type ResetToken } from "../domain/reset";
 import { checkSession, sessionExpiry, type SessionToken } from "../domain/session";
-import type { AccountStore, PasswordHasher, ResetCourier, ResetStore, ResetTokens, SessionStore, SessionTokens } from "./ports";
+import type {
+	AccountStore,
+	AvatarKeys,
+	AvatarStore,
+	PasswordHasher,
+	ResetCourier,
+	ResetStore,
+	ResetTokens,
+	SessionStore,
+	SessionTokens,
+} from "./ports";
 
 /**
  * What the account service is assembled from.
@@ -19,6 +30,8 @@ export interface AccountServiceParts {
 	readonly accounts: AccountStore;
 	readonly sessions: SessionStore;
 	readonly resets: ResetStore;
+	readonly avatars: AvatarStore;
+	readonly avatarKeys: AvatarKeys;
 	readonly hasher: PasswordHasher;
 	readonly tokens: SessionTokens;
 	readonly resetTokens: ResetTokens;
@@ -95,6 +108,22 @@ export interface AccountService {
 	 * Where an account wants to be paid, for the people who share a group with it.
 	 */
 	paymentAliasOf(accountId: AccountId): Lookup<PaymentAlias>;
+	/**
+	 * Wear a picture, in place of the one worn before.
+	 */
+	setAvatar(accountId: AccountId, avatar: Avatar): Result<Account, { readonly kind: "not-signed-in" }>;
+	/**
+	 * Go back to wearing no picture.
+	 */
+	removeAvatar(accountId: AccountId): Result<Account, { readonly kind: "not-signed-in" }>;
+	/**
+	 * The key of the picture an account wears, for the people who share a group with it.
+	 */
+	avatarKeyOf(accountId: AccountId): Lookup<AvatarKey>;
+	/**
+	 * The picture a key names.
+	 */
+	avatar(key: AvatarKey): Lookup<Avatar>;
 	changePassword(
 		who: Authenticated,
 		current: PasswordAttempt,
@@ -113,7 +142,22 @@ export interface AccountService {
  * @returns The service.
  */
 export function createAccountService(parts: AccountServiceParts): AccountService {
-	const { accounts, sessions, resets, hasher, tokens, resetTokens, courier, ids, clock, unitOfWork, decoyHash, onAccountDeleted } = parts;
+	const {
+		accounts,
+		sessions,
+		resets,
+		avatars,
+		avatarKeys,
+		hasher,
+		tokens,
+		resetTokens,
+		courier,
+		ids,
+		clock,
+		unitOfWork,
+		decoyHash,
+		onAccountDeleted,
+	} = parts;
 
 	/**
 	 * Start a session for an account and hand out its token.
@@ -129,6 +173,29 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 		return { account, token };
 	}
 
+	/**
+	 * Change something about an account and read the account back, as one step.
+	 *
+	 * @param accountId - Whose account it is.
+	 * @param apply - Makes the change.
+	 * @returns The account after the change, or that it is gone.
+	 */
+	function changed(accountId: AccountId, apply: () => void): Result<Account, { readonly kind: "not-signed-in" }> {
+		return unitOfWork.run(function change() {
+			const before = accounts.findById(accountId);
+
+			if (!before.found) {
+				return fail({ kind: "not-signed-in" });
+			}
+
+			apply();
+
+			const after = accounts.findById(accountId);
+
+			return after.found ? succeed(after.value.account) : fail({ kind: "not-signed-in" });
+		});
+	}
+
 	return {
 		async signUp(input) {
 			const passwordHash = await hasher.hash(input.password);
@@ -139,6 +206,7 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 				name: input.name,
 				locale: input.locale,
 				paymentAlias: absent,
+				avatar: absent,
 				createdAt: clock(),
 			};
 
@@ -256,13 +324,31 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 		},
 
 		updateProfile(accountId, change) {
-			return unitOfWork.run(function apply() {
+			return changed(accountId, function apply() {
 				accounts.updateProfile(accountId, change);
-
-				const stored = accounts.findById(accountId);
-
-				return stored.found ? succeed(stored.value.account) : fail({ kind: "not-signed-in" });
 			});
+		},
+
+		setAvatar(accountId, avatar) {
+			return changed(accountId, function wear() {
+				avatars.replace(accountId, avatarKeys.mint(), avatar);
+			});
+		},
+
+		removeAvatar(accountId) {
+			return changed(accountId, function bare() {
+				avatars.delete(accountId);
+			});
+		},
+
+		avatarKeyOf(accountId) {
+			const stored = accounts.findById(accountId);
+
+			return stored.found ? stored.value.account.avatar : absent;
+		},
+
+		avatar(key) {
+			return avatars.findByKey(key);
 		},
 
 		paymentAliasOf(accountId) {

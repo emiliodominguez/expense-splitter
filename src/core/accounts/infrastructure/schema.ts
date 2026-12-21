@@ -47,4 +47,16 @@ export const accountsMigrations: readonly Migration[] = [
 			) STRICT;
 		`,
 	},
+	{
+		// The picture an account wears: one per account, fetched by a key that changes with the picture.
+		id: "0008-avatars",
+		sql: `
+			CREATE TABLE avatars (
+				account_id TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+				key TEXT NOT NULL UNIQUE,
+				content_type TEXT NOT NULL CHECK (content_type IN ('image/webp', 'image/jpeg', 'image/png')),
+				bytes BLOB NOT NULL CHECK (length(bytes) > 0)
+			) STRICT;
+		`,
+	},
 ];

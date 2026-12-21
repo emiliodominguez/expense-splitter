@@ -7,14 +7,16 @@ import type { Lookup } from "#core/shared/domain/lookup";
 import { type AccountService, createAccountService } from "./application/account-service";
 import type { PasswordHasher, ResetCourier } from "./application/ports";
 import { toNewPassword } from "./domain/password";
-import { randomResetTokens, randomSessionTokens } from "./infrastructure/random-tokens";
+import { randomAvatarKeys, randomResetTokens, randomSessionTokens } from "./infrastructure/random-tokens";
 import { createSqliteAccounts } from "./infrastructure/sqlite-accounts";
+import { createSqliteAvatars } from "./infrastructure/sqlite-avatars";
 import { createSqliteResets } from "./infrastructure/sqlite-resets";
 import { createSqliteSessions } from "./infrastructure/sqlite-sessions";
 
 export type { AccountService, Authenticated, SignedIn, SignUp } from "./application/account-service";
 export type { ResetCourier } from "./application/ports";
 export { type Account, type AccountLocale, accountLocales, type ProfileChange } from "./domain/account";
+export { type Avatar, type AvatarKey, avatarMaxBytes, type AvatarType, avatarTypes, toAvatar } from "./domain/avatar";
 export { type DisplayName, displayNameMaxLength, toDisplayName } from "./domain/display-name";
 export { type EmailAddress, toEmailAddress } from "./domain/email-address";
 export {
@@ -69,6 +71,8 @@ export async function createAccounts(parts: AccountsParts): Promise<AccountServi
 		accounts: createSqliteAccounts(parts.database),
 		sessions: createSqliteSessions(parts.database, parts.clock),
 		resets: createSqliteResets(parts.database),
+		avatars: createSqliteAvatars(parts.database),
+		avatarKeys: randomAvatarKeys,
 		hasher: parts.hasher,
 		tokens: randomSessionTokens,
 		resetTokens: randomResetTokens,

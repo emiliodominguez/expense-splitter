@@ -78,7 +78,7 @@ describe("the rate a group last used", () => {
 		budget: null,
 		inviteToken: "token",
 		me: "ana",
-		members: [{ id: "ana", name: "Ana", hasAccount: true, paymentAlias: null, balance: "0" }],
+		members: [{ id: "ana", name: "Ana", hasAccount: true, avatar: null, paymentAlias: null, balance: "0" }],
 		expenses: [
 			expenseOf("expense-0", "9000", null),
 			expenseOf("expense-1", "15000000", { currency: "USD", amount: "10000" }),

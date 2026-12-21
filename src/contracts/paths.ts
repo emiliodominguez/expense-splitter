@@ -10,6 +10,11 @@ export const apiPrefix = "/api/";
 export const liveGroupPrefix = "/api/live/groups/";
 
 /**
+ * Where the pictures accounts wear live, before a picture's key. `GET` one with a signed-in device.
+ */
+export const avatarPrefix = "/api/avatars/";
+
+/**
  * The events of a live stream: it is connected, the group changed, or the group is no longer the listener's to watch.
  */
 export const liveEvents = { ready: "ready", changed: "changed", gone: "gone" } as const;

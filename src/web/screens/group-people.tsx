@@ -4,6 +4,7 @@ import { currencyDecimals, type GroupDto, type MemberDto, type Occasion, occasio
 import { limits } from "#contracts/limits";
 
 import { AmountField } from "../components/amount-field";
+import { Avatar } from "../components/avatar";
 import { Button } from "../components/button";
 import { TextField } from "../components/field";
 import { Problem } from "../components/money";
@@ -185,6 +186,7 @@ export function GroupPeople({ group, onChanged }: { readonly group: GroupDto; re
 				{group.members.map(function toRow(member) {
 					return (
 						<li key={member.id} className={styles["row"]}>
+							<Avatar name={member.name} avatar={member.avatar} />
 							<span className={styles["row-name"]}>{memberLabel(t, group, member)}</span>
 							{member.hasAccount ? undefined : <span className={styles["hint"]}>{t("people.no-account")}</span>}
 							<Button

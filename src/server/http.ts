@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
-import { apiPrefix, liveGroupPrefix } from "#contracts/api";
+import { apiPrefix, avatarPrefix, liveGroupPrefix } from "#contracts/api";
 import type { Health } from "#contracts/system";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 import type { Log } from "#platform/log";
@@ -28,6 +28,10 @@ export interface HttpOptions {
 	 * Answers every request under the live prefix with a stream of events.
 	 */
 	readonly live: (pathname: string, request: IncomingMessage, response: ServerResponse) => void;
+	/**
+	 * Answers every request under the avatar prefix with a picture.
+	 */
+	readonly avatars: (pathname: string, request: IncomingMessage, response: ServerResponse) => void;
 	readonly log: Log;
 }
 
@@ -88,6 +92,12 @@ async function handle(options: HttpOptions, request: IncomingMessage, response: 
 
 	if (pathname.startsWith(liveGroupPrefix)) {
 		options.live(pathname, request, response);
+
+		return;
+	}
+
+	if (pathname.startsWith(avatarPrefix)) {
+		options.avatars(pathname, request, response);
 
 		return;
 	}

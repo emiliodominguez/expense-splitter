@@ -26,4 +26,4 @@ export type OutputOf<Name extends ProcedureName> = z.infer<(typeof procedures)[N
  */
 export type AccessOf<Name extends ProcedureName> = (typeof procedures)[Name]["access"];
 
-export { apiPrefix, type LiveEvent, liveEvents, liveGroupPrefix } from "./paths";
+export { apiPrefix, avatarPrefix, type LiveEvent, liveEvents, liveGroupPrefix } from "./paths";

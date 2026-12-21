@@ -36,6 +36,9 @@ beforeAll(async () => {
 		live: (_pathname, _request, response) => {
 			sendFailure(response, { code: "errors.not-found", params: {} });
 		},
+		avatars: (_pathname, _request, response) => {
+			sendFailure(response, { code: "errors.not-signed-in", params: {} });
+		},
 		log: createLog(() => undefined),
 	});
 

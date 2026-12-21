@@ -44,6 +44,7 @@ export const failureSchema = z.discriminatedUnion("code", [
 	z.strictObject({ code: z.literal("errors.invalid-payment-alias"), params: z.strictObject({ maximum: z.number().int().positive() }) }),
 	z.strictObject({ code: z.literal("errors.password-too-short"), params: z.strictObject({ minimum: z.number().int().positive() }) }),
 	z.strictObject({ code: z.literal("errors.password-too-long"), params: z.strictObject({ maximum: z.number().int().positive() }) }),
+	z.strictObject({ code: z.literal("errors.invalid-avatar"), params: z.strictObject({ kilobytes: z.number().int().positive() }) }),
 	plain("errors.email-taken"),
 	plain("errors.invalid-credentials"),
 	plain("errors.wrong-password"),

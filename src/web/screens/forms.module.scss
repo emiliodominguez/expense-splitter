@@ -123,6 +123,15 @@
 	font-size: var(--font-size-title);
 }
 
+// A person's picture with what can be done about it beside it.
+.picture-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-4);
+	min-width: 0;
+}
+
 .inline {
 	display: flex;
 	align-items: end;

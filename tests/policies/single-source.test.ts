@@ -18,7 +18,15 @@ import {
 } from "#contracts/groups";
 import { limits } from "#contracts/limits";
 import { failureCodes, failureSchema, localeSchema } from "#contracts/system";
-import { accountLocales, displayNameMaxLength, passwordMinLength, paymentAliasMaxLength } from "#core/accounts/index";
+import {
+	accountLocales,
+	accountsMigrations,
+	avatarMaxBytes,
+	avatarTypes,
+	displayNameMaxLength,
+	passwordMinLength,
+	paymentAliasMaxLength,
+} from "#core/accounts/index";
 import {
 	cadences,
 	categories,
@@ -37,7 +45,7 @@ import {
 import { catalogMessages } from "#locales/translator";
 import { locales } from "#locales/types";
 
-import { failureStatus } from "../../src/server/api/router";
+import { failureStatus, maxBodyBytes } from "../../src/server/api/router";
 import { readEnvironment } from "../../src/server/environment";
 import { migrations } from "../../src/server/migrations";
 
@@ -204,9 +212,22 @@ describe("limits the interface holds people to", () => {
 			noteMaxLength,
 			passwordMinLength,
 			paymentAliasMaxLength,
+			avatarMaxBytes,
 			maxItems,
 			wholeBasisPoints: Number(wholeBasisPoints),
 		});
+	});
+});
+
+describe("the kinds of picture an account wears", () => {
+	test("are the same in the domain and in what is stored", () => {
+		const stored = /content_type IN \(([^)]+)\)/u.exec(accountsMigrations.map((migration) => migration.sql).join("\n"))?.[1];
+
+		expect(stored?.split(",").map((kind) => kind.trim().replaceAll("'", ""))).toEqual([...avatarTypes]);
+	});
+
+	test("fit, at their heaviest and written as text, in the body a request may carry", () => {
+		expect(Math.ceil(avatarMaxBytes / 3) * 4).toBeLessThan(maxBodyBytes - 1024);
 	});
 });
 

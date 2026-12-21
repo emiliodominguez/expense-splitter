@@ -8,6 +8,7 @@ import { instant, isUniqueViolation, optionalText, type Row, text } from "#platf
 
 import type { AccountStore, StoredAccount } from "../application/ports";
 import { type AccountLocale, accountLocales } from "../domain/account";
+import type { AvatarKey } from "../domain/avatar";
 import type { DisplayName } from "../domain/display-name";
 import type { EmailAddress } from "../domain/email-address";
 import type { PasswordHash } from "../domain/password";
@@ -43,6 +44,18 @@ function aliasOf(row: Row): Lookup<PaymentAlias> {
 }
 
 /**
+ * Read the key of the picture an account wears.
+ *
+ * @param row - Row of the accounts table, with its picture's key beside it.
+ * @returns The key, or that the account wears none.
+ */
+function avatarOf(row: Row): Lookup<AvatarKey> {
+	const key = optionalText(row, "avatar_key");
+
+	return key.found ? found(opaqueText<AvatarKey>(key.value)) : absent;
+}
+
+/**
  * Turn a row into an account with its password hash. Stored values were checked when they were written, so reading
  * them back is where they regain their types.
  *
@@ -61,6 +74,7 @@ function toStored(row: Row | undefined): Lookup<StoredAccount> {
 			name: opaqueText<DisplayName>(text(row, "name")),
 			locale: localeOf(row),
 			paymentAlias: aliasOf(row),
+			avatar: avatarOf(row),
 			createdAt: instant(row, "created_at"),
 		},
 		passwordHash: opaqueText<PasswordHash>(text(row, "password_hash")),
@@ -74,8 +88,9 @@ function toStored(row: Row | undefined): Lookup<StoredAccount> {
  * @returns The store.
  */
 export function createSqliteAccounts(database: DatabaseSync): AccountStore {
-	const byEmail = database.prepare("SELECT * FROM accounts WHERE email = ?");
-	const byId = database.prepare("SELECT * FROM accounts WHERE id = ?");
+	const withAvatar = "SELECT accounts.*, avatars.key AS avatar_key FROM accounts LEFT JOIN avatars ON avatars.account_id = accounts.id";
+	const byEmail = database.prepare(`${withAvatar} WHERE accounts.email = ?`);
+	const byId = database.prepare(`${withAvatar} WHERE accounts.id = ?`);
 	const insert = database.prepare("INSERT INTO accounts (id, email, name, locale, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)");
 	const updateProfile = database.prepare("UPDATE accounts SET name = ?, locale = ?, payment_alias = ? WHERE id = ?");
 	const updatePasswordHash = database.prepare("UPDATE accounts SET password_hash = ? WHERE id = ?");

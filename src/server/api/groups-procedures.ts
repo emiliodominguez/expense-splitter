@@ -35,9 +35,19 @@ import { assertNever, fail, type Result, succeed } from "#core/shared/domain/res
 import { accountProcedure, answer, type Runners } from "./procedure";
 
 /**
- * Says where an account wants to be paid. The groups themselves know accounts only by their identifier.
+ * What the groups show of the accounts behind their members. The groups themselves know accounts only by their
+ * identifier.
  */
-export type AliasOf = (accountId: AccountId) => Lookup<string>;
+export interface AccountFacts {
+	/**
+	 * Says where an account wants to be paid.
+	 */
+	readonly aliasOf: (accountId: AccountId) => Lookup<string>;
+	/**
+	 * Says the key of the picture an account wears.
+	 */
+	readonly avatarOf: (accountId: AccountId) => Lookup<string>;
+}
 
 type GroupsRunners = Pick<Runners, Extract<keyof Runners, `${"groups" | "members" | "expenses" | "payments"}/${string}`>>;
 
@@ -150,10 +160,10 @@ function toFailure(failure: ServiceFailure): Failure {
  * A group as its member's interface shows it.
  *
  * @param view - The group as the service sees it for that member.
- * @param aliasOf - Says where an account wants to be paid.
+ * @param facts - What to show of the accounts behind the members.
  * @returns Its public form.
  */
-function toGroupDto(view: GroupView, aliasOf: AliasOf): GroupDto {
+function toGroupDto(view: GroupView, { aliasOf, avatarOf }: AccountFacts): GroupDto {
 	const { ledger } = view;
 
 	const balances = new Map(
@@ -184,10 +194,13 @@ function toGroupDto(view: GroupView, aliasOf: AliasOf): GroupDto {
 			// Where someone wants to be paid is for whoever has to pay them, and for themselves to pass on.
 			const alias = member.account.found && (member.id === view.me || payees.has(member.id)) ? aliasOf(member.account.value) : absent;
 
+			const avatar = member.account.found ? avatarOf(member.account.value) : absent;
+
 			return {
 				id: member.id,
 				name: member.name,
 				hasAccount: member.account.found,
+				avatar: avatar.found ? avatar.value : null,
 				paymentAlias: alias.found ? alias.value : null,
 				balance: String(balances.get(member.id) ?? 0n),
 			};
@@ -564,10 +577,10 @@ function readPayment(input: PaymentInput): Result<PaymentDraft, Failure> {
  * every outcome to an answer of the contract.
  *
  * @param groups - The group service.
- * @param aliasOf - Says where an account wants to be paid, for the people who share a group with it.
+ * @param facts - What to show of the accounts behind the members, to the people who share a group with them.
  * @returns The runners.
  */
-export function createGroupsRunners(groups: GroupService, aliasOf: AliasOf): GroupsRunners {
+export function createGroupsRunners(groups: GroupService, facts: AccountFacts): GroupsRunners {
 	/**
 	 * The answer of a procedure that shows the group after what it did.
 	 *
@@ -577,7 +590,7 @@ export function createGroupsRunners(groups: GroupService, aliasOf: AliasOf): Gro
 	function groupAnswer(
 		outcome: Result<GroupView, ServiceFailure>,
 	): Result<{ readonly value: GroupDto; readonly session: { readonly kind: "keep" } }, Failure> {
-		return outcome.ok ? succeed({ value: toGroupDto(outcome.value, aliasOf), session: { kind: "keep" } }) : fail(toFailure(outcome.error));
+		return outcome.ok ? succeed({ value: toGroupDto(outcome.value, facts), session: { kind: "keep" } }) : fail(toFailure(outcome.error));
 	}
 
 	return {

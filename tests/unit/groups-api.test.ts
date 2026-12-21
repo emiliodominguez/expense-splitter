@@ -1077,6 +1077,31 @@ describe("an expense that comes back", () => {
 	});
 });
 
+describe("the picture of someone in a group", () => {
+	test("is shown to everyone in it once they wear one, and members with no account have none", async () => {
+		const { cookie, group, ana, beto, caro } = await trip();
+		const betoCookie = await person("Beto");
+
+		await ask("groups/join", { token: group.inviteToken, as: { kind: "claim", memberId: beto } }, betoCookie);
+
+		const worn = await ask("accounts/set-avatar", { image: Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString("base64") }, betoCookie);
+		const seen = await ask("groups/get", { groupId: group.id }, cookie);
+
+		expect(worn.avatar).not.toBeNull();
+		expect(Object.fromEntries(seen.members.map((member) => [member.id, member.avatar]))).toEqual({
+			[ana]: null,
+			[beto]: worn.avatar,
+			[caro]: null,
+		});
+
+		await ask("accounts/remove-avatar", {}, betoCookie);
+
+		const after = await ask("groups/get", { groupId: group.id }, cookie);
+
+		expect(after.members.map((member) => member.avatar)).toEqual([null, null, null]);
+	});
+});
+
 describe("where to pay someone", () => {
 	test("is shown to whoever has to pay them and to themselves, for as long as they say it, and to nobody else", async () => {
 		const { cookie, group, ana, beto, caro } = await trip();

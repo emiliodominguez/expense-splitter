@@ -3,6 +3,7 @@ import type { Lookup } from "#core/shared/domain/lookup";
 import type { Result } from "#core/shared/domain/result";
 
 import type { Account, ProfileChange } from "../domain/account";
+import type { Avatar, AvatarKey } from "../domain/avatar";
 import type { EmailAddress } from "../domain/email-address";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
 import type { PasswordReset, ResetToken, ResetTokenHash } from "../domain/reset";
@@ -54,6 +55,25 @@ export interface SessionStore {
 	 * Remove the sessions that ended before a moment and nobody presented since.
 	 */
 	deleteExpired(now: Date): void;
+}
+
+/**
+ * Where the pictures accounts wear are kept. An account has at most one, and it goes with the account.
+ */
+export interface AvatarStore {
+	/**
+	 * Keep an account's picture under a new key, in place of the one it had.
+	 */
+	replace(accountId: AccountId, key: AvatarKey, avatar: Avatar): void;
+	delete(accountId: AccountId): void;
+	findByKey(key: AvatarKey): Lookup<Avatar>;
+}
+
+/**
+ * Mints the keys pictures are fetched by, which nobody can guess.
+ */
+export interface AvatarKeys {
+	mint(): AvatarKey;
 }
 
 /**

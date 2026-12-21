@@ -65,4 +65,8 @@ Done:
 - Import from Splitwise: a group's exported spreadsheet becomes expenses and payments, with each person matched to a member.
   Rows in another currency or paid by more than one person are left out and counted.
 
-Still to do: passkeys, avatars and notifications.
+- Pictures: an account wears one, shrunk on the device to a small square before it is sent, and the people of its groups
+  see it beside the name. Each picture is fetched from `/api/avatars/<key>` by signed-in devices; a new picture gets a new
+  key, so a device keeps what it fetched. With no picture, or with no signal, a person's initials stand in.
+
+Still to do: passkeys and notifications.

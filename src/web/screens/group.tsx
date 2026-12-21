@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import { type ExpenseDto, type GroupDto, groupSchema, type PaymentDto } from "#contracts/groups";
 
+import { Avatar } from "../components/avatar";
 import { Button } from "../components/button";
 import { Segmented } from "../components/choice";
 import { Icon } from "../components/icon";
@@ -315,7 +316,10 @@ export function GroupScreen({ accountId, groupId }: { readonly accountId: string
 						{group.members.map(function toRow(member) {
 							return (
 								<li key={member.id} className={styles["line"]}>
-									<span className={styles["row-name"]}>{memberLabel(t, group, member)}</span>
+									<span className={styles["who"]}>
+										<Avatar name={member.name} avatar={member.avatar} />
+										<span className={styles["row-name"]}>{memberLabel(t, group, member)}</span>
+									</span>
 									<Standing amount={member.balance} currency={group.currency} who={member.id === group.me ? "you" : "them"} />
 								</li>
 							);

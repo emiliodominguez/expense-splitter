@@ -3,6 +3,8 @@ import type { Failure } from "#contracts/system";
 import {
 	type Account,
 	type AccountService,
+	type Avatar,
+	avatarMaxBytes,
 	type DisplayName,
 	type EmailAddress,
 	type NewPassword,
@@ -11,6 +13,7 @@ import {
 	paymentAliasMaxLength,
 	type ResetToken,
 	type SignedIn,
+	toAvatar,
 	toDisplayName,
 	toEmailAddress,
 	toNewPassword,
@@ -38,6 +41,7 @@ function toDto(account: Account): AccountDto {
 		name: account.name,
 		locale: account.locale,
 		paymentAlias: account.paymentAlias.found ? account.paymentAlias.value : null,
+		avatar: account.avatar.found ? account.avatar.value : null,
 	};
 }
 
@@ -89,6 +93,21 @@ function readPaymentAlias(text: string | null): Result<Lookup<PaymentAlias>, Fai
 	const alias = toPaymentAlias(text);
 
 	return alias.ok ? succeed(found(alias.value)) : fail({ code: "errors.invalid-payment-alias", params: { maximum: paymentAliasMaxLength } });
+}
+
+// Base64 as it is written in full: groups of four characters, the last one padded.
+const base64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
+
+/**
+ * Read a picture from a request.
+ *
+ * @param image - The picture's bytes in base64.
+ * @returns The picture, or the failure to answer with, naming how heavy one may be.
+ */
+function readAvatar(image: string): Result<Avatar, Failure> {
+	const avatar = base64.test(image) ? toAvatar(Buffer.from(image, "base64")) : fail({ kind: "invalid-avatar" } as const);
+
+	return avatar.ok ? avatar : fail({ code: "errors.invalid-avatar", params: { kilobytes: avatarMaxBytes / 1024 } });
 }
 
 /**
@@ -231,6 +250,24 @@ export function createAccountsRunners(accounts: AccountService): AccountsRunners
 			const updated = accounts.updateProfile(caller.account.id, { name: name.value, locale: input.locale, paymentAlias: paymentAlias.value });
 
 			return updated.ok ? answer(toDto(updated.value)) : fail(notSignedIn);
+		}),
+
+		"accounts/set-avatar": accountProcedure("accounts/set-avatar", function setAvatar(input, caller) {
+			const avatar = readAvatar(input.image);
+
+			if (!avatar.ok) {
+				return avatar;
+			}
+
+			const worn = accounts.setAvatar(caller.account.id, avatar.value);
+
+			return worn.ok ? answer(toDto(worn.value)) : fail(notSignedIn);
+		}),
+
+		"accounts/remove-avatar": accountProcedure("accounts/remove-avatar", function removeAvatar(_input, caller) {
+			const bare = accounts.removeAvatar(caller.account.id);
+
+			return bare.ok ? answer(toDto(bare.value)) : fail(notSignedIn);
 		}),
 
 		"accounts/change-password": accountProcedure("accounts/change-password", async function changePassword(input, caller) {

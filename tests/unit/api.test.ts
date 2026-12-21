@@ -278,6 +278,8 @@ describe("what needs a signed-in device", () => {
 		{ name: "accounts/update-profile", input: { name: "Ana", locale: "en", paymentAlias: null } },
 		{ name: "accounts/change-password", input: { currentPassword: password, newPassword: "another long password" } },
 		{ name: "accounts/delete", input: { password } },
+		{ name: "accounts/set-avatar", input: { image: "/9j/4A==" } },
+		{ name: "accounts/remove-avatar", input: {} },
 	] as const)("$name refuses a device that is not", async ({ name, input }) => {
 		const app = await start();
 		const answered = await call(app, name, input);
@@ -369,6 +371,140 @@ describe("what needs a signed-in device", () => {
 		expect((await call(app, "accounts/sign-in", { email: "ana@example.com", password })).status).toBe(401);
 		// The address is free again.
 		expect((await call(app, "accounts/sign-up", { email: "ana@example.com", name: "Ana", password, locale: "en" })).status).toBe(200);
+	});
+});
+
+/**
+ * Fetch a picture by its key.
+ *
+ * @param app - The running app.
+ * @param key - The picture's key.
+ * @param headers - Headers to send, such as the session cookie.
+ * @param method - How to ask.
+ * @returns The answer.
+ */
+async function fetchPicture(app: RunningApp, key: string, headers: Readonly<Record<string, string>> = {}, method = "GET"): Promise<Response> {
+	return fetch(`http://127.0.0.1:${app.port}/api/avatars/${key}`, { method, headers });
+}
+
+/**
+ * The key of the picture an answer says the account wears.
+ *
+ * @param answered - What a procedure answered.
+ * @returns The key; fails the test when the account wears none.
+ */
+function keyOf(answered: Answered): string {
+	const { avatar } = accountSchema.parse(answered.body);
+
+	if (avatar === null) {
+		throw new Error("The account wears no picture.");
+	}
+
+	return avatar;
+}
+
+/**
+ * The picture the session of a device says its account wears.
+ *
+ * @param app - The running app.
+ * @param cookie - The device's session cookie.
+ * @returns The picture's key, or null when the account wears none.
+ */
+async function wornBy(app: RunningApp, cookie: string): Promise<string | null> {
+	const state = sessionStateSchema.parse((await call(app, "accounts/session", {}, { Cookie: cookie })).body);
+
+	if (state.kind !== "signed-in") {
+		throw new Error("The device is not signed in.");
+	}
+
+	return state.account.avatar;
+}
+
+describe("a person's picture", () => {
+	const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
+	const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+
+	test("is worn, fetched by signed-in devices for keeps, changed and taken off", async () => {
+		const app = await start();
+		const cookie = await signUp(app);
+		const other = await signUp(app, "beto@example.com");
+
+		expect(await wornBy(app, cookie)).toBeNull();
+
+		const key = keyOf(await call(app, "accounts/set-avatar", { image: jpeg.toString("base64") }, { Cookie: cookie }));
+
+		expect(await wornBy(app, cookie)).toBe(key);
+
+		// Whoever is signed in and knows the key sees the picture: the people of one's groups are told it.
+		const fetched = await fetchPicture(app, key, { Cookie: other });
+
+		expect(fetched.status).toBe(200);
+		expect(fetched.headers.get("content-type")).toBe("image/jpeg");
+		expect(fetched.headers.get("cache-control")).toBe("private, max-age=31536000, immutable");
+		expect(fetched.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(Buffer.from(await fetched.arrayBuffer()).equals(jpeg)).toBe(true);
+
+		const head = await fetchPicture(app, key, { Cookie: cookie }, "HEAD");
+
+		expect(head.status).toBe(200);
+		expect(head.headers.get("content-length")).toBe(String(jpeg.length));
+		expect(await head.text()).toBe("");
+
+		const changed = keyOf(await call(app, "accounts/set-avatar", { image: png.toString("base64") }, { Cookie: cookie }));
+
+		expect(changed).not.toBe(key);
+		expect((await fetchPicture(app, key, { Cookie: cookie })).status).toBe(404);
+		expect((await fetchPicture(app, changed, { Cookie: cookie })).headers.get("content-type")).toBe("image/png");
+
+		const bare = await call(app, "accounts/remove-avatar", {}, { Cookie: cookie });
+
+		expect(accountSchema.parse(bare.body).avatar).toBeNull();
+		expect((await fetchPicture(app, changed, { Cookie: cookie })).status).toBe(404);
+	});
+
+	test("is shown to nobody who is not signed in, and is not changed by fetching", async () => {
+		const app = await start();
+		const cookie = await signUp(app);
+		const key = keyOf(await call(app, "accounts/set-avatar", { image: jpeg.toString("base64") }, { Cookie: cookie }));
+
+		const unsigned = await fetchPicture(app, key);
+
+		expect(unsigned.status).toBe(401);
+		expect(failureSchema.parse(await unsigned.json())).toEqual({ code: "errors.not-signed-in", params: {} });
+		expect((await fetchPicture(app, key, { Cookie: "amigastos_session=made-up" })).status).toBe(401);
+		expect((await fetchPicture(app, key, { Cookie: cookie }, "POST")).status).toBe(404);
+		expect((await fetchPicture(app, key, { Cookie: cookie }, "DELETE")).status).toBe(404);
+		expect((await fetchPicture(app, `${key}/more`, { Cookie: cookie })).status).toBe(404);
+		expect((await fetchPicture(app, "", { Cookie: cookie })).status).toBe(404);
+		expect((await fetchPicture(app, "no-such-key", { Cookie: cookie })).status).toBe(404);
+		expect((await fetchPicture(app, key, { Cookie: cookie })).status).toBe(200);
+	});
+
+	test.each([
+		["not base64", "not base64!"],
+		["base64 cut short", "/9j/4A="],
+		["nothing", ""],
+		["a GIF", Buffer.from("GIF89a").toString("base64")],
+		["a page of markup", Buffer.from("<svg onload='alert(1)'/>").toString("base64")],
+		["too heavy", Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(40 * 1024 - 2)]).toString("base64")],
+	])("that is %s is refused, saying how heavy one may be", async (_what, image) => {
+		const app = await start();
+		const cookie = await signUp(app);
+		const answered = await call(app, "accounts/set-avatar", { image }, { Cookie: cookie });
+
+		expect(answered.status).toBe(422);
+		expect(failureSchema.parse(answered.body)).toEqual({ code: "errors.invalid-avatar", params: { kilobytes: 40 } });
+		expect(await wornBy(app, cookie)).toBeNull();
+	});
+
+	test("as heavy as one may be is taken", async () => {
+		const app = await start();
+		const cookie = await signUp(app);
+		const heaviest = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(40 * 1024 - 3)]);
+		const answered = await call(app, "accounts/set-avatar", { image: heaviest.toString("base64") }, { Cookie: cookie });
+
+		expect(answered.status).toBe(200);
+		expect(Buffer.from(await (await fetchPicture(app, keyOf(answered), { Cookie: cookie })).arrayBuffer()).equals(heaviest)).toBe(true);
 	});
 });
 

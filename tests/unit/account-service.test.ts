@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { resetLifetimeMs, type ResetToken, sessionLifetimeMs, toPaymentAlias } from "#core/accounts/index";
+import { type AvatarKey, resetLifetimeMs, type ResetToken, sessionLifetimeMs, toAvatar, toPaymentAlias } from "#core/accounts/index";
 import { asIdentifier } from "#core/shared/domain/identifiers";
-import { absent, found } from "#core/shared/domain/lookup";
+import { absent, found, type Lookup } from "#core/shared/domain/lookup";
 import { opaqueText } from "#core/shared/domain/opaque";
 
 import { type AccountsHarness, attempt, createAccountsHarness, displayName, email, newPassword, signUpOf, valueOf } from "../support/accounts";
@@ -19,7 +19,7 @@ beforeEach(async () => {
  * @param table - Table name.
  * @returns The count.
  */
-function countOf(table: "accounts" | "sessions" | "password_resets"): number {
+function countOf(table: "accounts" | "sessions" | "password_resets" | "avatars"): number {
 	return Number(harness.database.prepare(`SELECT count(*) AS total FROM ${table}`).get()?.["total"]);
 }
 
@@ -358,6 +358,80 @@ describe("resetting a forgotten password", () => {
 		await silent.accounts.signUp(signUpOf());
 
 		expect(silent.accounts.requestPasswordReset(ana)).toEqual({ ok: false, error: { kind: "reset-unavailable" } });
+	});
+});
+
+/**
+ * The key of a picture a test knows is worn.
+ *
+ * @param avatar - What an account says it wears.
+ * @returns The key; throws when it wears none.
+ */
+function keyOf(avatar: Lookup<AvatarKey>): AvatarKey {
+	if (!avatar.found) {
+		throw new Error("Expected a picture, got none.");
+	}
+
+	return avatar.value;
+}
+
+describe("the picture a person wears", () => {
+	const first = valueOf(toAvatar(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 1])));
+	const second = valueOf(toAvatar(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 2])));
+
+	test("is none until they choose one, then is fetched by a key nobody else has", async () => {
+		const { account } = valueOf(await harness.accounts.signUp(signUpOf()));
+
+		expect(account.avatar).toEqual(absent);
+		expect(harness.accounts.avatarKeyOf(account.id)).toEqual(absent);
+
+		const wearing = valueOf(harness.accounts.setAvatar(account.id, first));
+		const key = keyOf(wearing.avatar);
+
+		expect(wearing).toEqual({ ...account, avatar: found(key) });
+		expect(harness.accounts.avatarKeyOf(account.id)).toEqual(found(key));
+		expect(harness.accounts.avatar(key)).toEqual(found({ type: "image/jpeg", bytes: first.bytes }));
+
+		const again = valueOf(await harness.accounts.signIn(email("ana@example.com"), attempt("correct horse battery")));
+
+		expect(valueOf(harness.accounts.authenticate(again.token)).account.avatar).toEqual(found(key));
+	});
+
+	test("a new one takes the place of the old one, under a new key", async () => {
+		const { account } = valueOf(await harness.accounts.signUp(signUpOf()));
+		const before = keyOf(valueOf(harness.accounts.setAvatar(account.id, first)).avatar);
+		const after = keyOf(valueOf(harness.accounts.setAvatar(account.id, second)).avatar);
+
+		expect(after).not.toBe(before);
+		expect(harness.accounts.avatar(before)).toEqual(absent);
+		expect(harness.accounts.avatar(after)).toEqual(found({ type: "image/png", bytes: second.bytes }));
+		expect(countOf("avatars")).toBe(1);
+	});
+
+	test("is taken off, and taking off none changes nothing", async () => {
+		const { account } = valueOf(await harness.accounts.signUp(signUpOf()));
+		const worn = keyOf(valueOf(harness.accounts.setAvatar(account.id, first)).avatar);
+
+		expect(valueOf(harness.accounts.removeAvatar(account.id))).toEqual(account);
+		expect(harness.accounts.avatar(worn)).toEqual(absent);
+		expect(valueOf(harness.accounts.removeAvatar(account.id))).toEqual(account);
+		expect(countOf("avatars")).toBe(0);
+	});
+
+	test("goes with the account", async () => {
+		const { account } = valueOf(await harness.accounts.signUp(signUpOf()));
+
+		harness.accounts.setAvatar(account.id, first);
+		await harness.accounts.deleteAccount(account.id, attempt("correct horse battery"));
+
+		expect(countOf("avatars")).toBe(0);
+	});
+
+	test("is nobody's to change once the account is gone", () => {
+		expect(harness.accounts.setAvatar(asIdentifier("gone"), first)).toEqual({ ok: false, error: { kind: "not-signed-in" } });
+		expect(harness.accounts.removeAvatar(asIdentifier("gone"))).toEqual({ ok: false, error: { kind: "not-signed-in" } });
+		expect(harness.accounts.avatarKeyOf(asIdentifier("gone"))).toEqual(absent);
+		expect(countOf("avatars")).toBe(0);
 	});
 });
 

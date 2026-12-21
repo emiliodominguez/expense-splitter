@@ -21,8 +21,8 @@ function groupOf(paymentAlias: string | null): GroupDto {
 		inviteToken: "token",
 		me: "ana",
 		members: [
-			{ id: "ana", name: "Ana", hasAccount: true, paymentAlias, balance: "123450" },
-			{ id: "beto", name: "Beto", hasAccount: false, paymentAlias: null, balance: "-123450" },
+			{ id: "ana", name: "Ana", hasAccount: true, avatar: null, paymentAlias, balance: "123450" },
+			{ id: "beto", name: "Beto", hasAccount: false, avatar: null, paymentAlias: null, balance: "-123450" },
 		],
 		expenses: [],
 		payments: [],

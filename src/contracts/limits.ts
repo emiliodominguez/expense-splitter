@@ -9,6 +9,10 @@ export const limits = {
 	noteMaxLength: 500,
 	passwordMinLength: 10,
 	paymentAliasMaxLength: 60,
+	/**
+	 * The most a picture an account wears may weigh.
+	 */
+	avatarMaxBytes: 40 * 1024,
 	maxItems: 100,
 	/**
 	 * A whole, in the hundredths of a percent a percentage split is sent in.

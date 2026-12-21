@@ -52,9 +52,9 @@ function groupOf(expenses: GroupDto["expenses"], extra: Partial<GroupDto> = {}):
 		inviteToken: "token",
 		me: "ana",
 		members: [
-			{ id: "ana", name: "Ana", hasAccount: true, paymentAlias: null, balance: "0" },
-			{ id: "beto", name: "Beto", hasAccount: false, paymentAlias: null, balance: "0" },
-			{ id: "caro", name: "Caro", hasAccount: false, paymentAlias: null, balance: "0" },
+			{ id: "ana", name: "Ana", hasAccount: true, avatar: null, paymentAlias: null, balance: "0" },
+			{ id: "beto", name: "Beto", hasAccount: false, avatar: null, paymentAlias: null, balance: "0" },
+			{ id: "caro", name: "Caro", hasAccount: false, avatar: null, paymentAlias: null, balance: "0" },
 		],
 		expenses,
 		payments: [],

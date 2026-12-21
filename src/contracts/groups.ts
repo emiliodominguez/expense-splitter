@@ -202,6 +202,10 @@ export const memberSchema = z.strictObject({
 	 */
 	hasAccount: z.boolean(),
 	/**
+	 * The key of the picture the person behind this member wears, when they chose one.
+	 */
+	avatar: z.string().min(1).nullable(),
+	/**
 	 * Where the person behind this member wants to be paid, when they said so and it concerns whoever is looking: it is
 	 * sent for the members that person is suggested to pay, and for themselves.
 	 */

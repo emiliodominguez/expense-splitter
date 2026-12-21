@@ -47,6 +47,7 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 	"errors.invalid-payment-alias": 422,
 	"errors.password-too-short": 422,
 	"errors.password-too-long": 422,
+	"errors.invalid-avatar": 422,
 	"errors.email-taken": 409,
 	"errors.invalid-credentials": 401,
 	"errors.wrong-password": 403,
@@ -86,7 +87,10 @@ const passwordProcedures = new Set([
 	"accounts/reset-password",
 ]);
 
-const maxBodyBytes = 64 * 1024;
+/**
+ * The most a request's body may weigh: no procedure needs more.
+ */
+export const maxBodyBytes = 64 * 1024;
 
 /**
  * Send a JSON answer.

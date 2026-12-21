@@ -1,6 +1,7 @@
 import type { AccountId } from "#core/shared/domain/identifiers";
 import type { Lookup } from "#core/shared/domain/lookup";
 
+import type { AvatarKey } from "./avatar";
 import type { DisplayName } from "./display-name";
 import type { EmailAddress } from "./email-address";
 import type { PaymentAlias } from "./payment-alias";
@@ -28,6 +29,10 @@ export interface Account {
 	 * Where the person wants to be paid, when they said so.
 	 */
 	readonly paymentAlias: Lookup<PaymentAlias>;
+	/**
+	 * The picture the person wears, when they chose one.
+	 */
+	readonly avatar: Lookup<AvatarKey>;
 	readonly createdAt: Date;
 }
 

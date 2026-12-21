@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { limits } from "./limits";
 import { localeSchema } from "./system";
 
 // Bounds on what a request may carry, well above what the domain accepts: the domain decides what is valid and says why;
@@ -7,6 +8,8 @@ import { localeSchema } from "./system";
 const emailInput = z.string().max(400);
 const nameInput = z.string().max(400);
 const passwordInput = z.string().max(2000);
+// Base64 writes three bytes as four characters.
+const avatarInputMaxLength = Math.ceil(limits.avatarMaxBytes / 3) * 4;
 
 /**
  * A person's account, as the interface shows it.
@@ -20,6 +23,10 @@ export const accountSchema = z.strictObject({
 	 * Where the person wants to be paid, when they have said.
 	 */
 	paymentAlias: z.string().min(1).nullable(),
+	/**
+	 * The key of the picture the person wears, when they chose one. The picture is fetched under the avatar prefix.
+	 */
+	avatar: z.string().min(1).nullable(),
 });
 
 export type AccountDto = z.infer<typeof accountSchema>;
@@ -53,6 +60,11 @@ export const accountsProcedures = {
 		input: z.strictObject({ name: nameInput, locale: localeSchema, paymentAlias: nameInput.nullable() }),
 		output: accountSchema,
 	},
+	/**
+	 * Wear a picture: a WebP, JPEG or PNG in base64, no heavier than a picture may be.
+	 */
+	"accounts/set-avatar": { access: "account", input: z.strictObject({ image: z.string().max(avatarInputMaxLength) }), output: accountSchema },
+	"accounts/remove-avatar": { access: "account", input: nothing, output: accountSchema },
 	"accounts/change-password": {
 		access: "account",
 		input: z.strictObject({ currentPassword: passwordInput, newPassword: passwordInput }),

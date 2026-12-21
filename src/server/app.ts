@@ -12,6 +12,7 @@ import { migrate, type MigrationFailure } from "#platform/sqlite/migrations";
 import { createUnitOfWork } from "#platform/sqlite/unit-of-work";
 
 import { createAccountsRunners } from "./api/accounts-procedures";
+import { createAvatars } from "./api/avatars";
 import { createGroupsRunners } from "./api/groups-procedures";
 import { createGroupHub, createLive } from "./api/live";
 import { indexRunners } from "./api/procedure";
@@ -177,8 +178,13 @@ export async function startApp(environment: Environment, version: string, log: L
 		const api = createApi({
 			runners: indexRunners({
 				...createAccountsRunners(accounts),
-				...createGroupsRunners(groups, function aliasOf(accountId) {
-					return accounts.paymentAliasOf(accountId);
+				...createGroupsRunners(groups, {
+					aliasOf(accountId) {
+						return accounts.paymentAliasOf(accountId);
+					},
+					avatarOf(accountId) {
+						return accounts.avatarKeyOf(accountId);
+					},
 				}),
 			}),
 			accounts,
@@ -188,7 +194,7 @@ export async function startApp(environment: Environment, version: string, log: L
 		});
 
 		const live = createLive({ hub, accounts, groups, heartbeatMs: liveHeartbeatMs, maxStreamsPerAccount: maxLiveStreamsPerAccount });
-		const server = createHttpServer({ webRoot: environment.webRoot, version, api, live: live.handle, log });
+		const server = createHttpServer({ webRoot: environment.webRoot, version, api, live: live.handle, avatars: createAvatars(accounts), log });
 		const listening = await listen(server, environment.port);
 
 		if (!listening.ok) {

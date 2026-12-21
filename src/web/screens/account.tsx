@@ -1,15 +1,17 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import type { AccountDto } from "#contracts/accounts";
 import { limits } from "#contracts/limits";
 import { type Locale, locales } from "#locales/types";
 
+import { Avatar } from "../components/avatar";
 import { Button } from "../components/button";
 import { TextField } from "../components/field";
 import { Problem } from "../components/money";
 import { Select } from "../components/select";
 import { Sheet } from "../components/sheet";
 import { call, troubleMessage } from "../lib/api";
+import { shrinkPicture } from "../lib/avatar";
 import { forgetAccount } from "../lib/device";
 import { install, useInstallWay } from "../lib/device-app";
 import { useTranslation } from "../lib/i18n";
@@ -85,6 +87,94 @@ function Profile({ account }: { readonly account: AccountDto }): ReactNode {
 				{saved ? <output className={styles["hint"]}>{t("account.saved")}</output> : undefined}
 			</div>
 		</form>
+	);
+}
+
+/**
+ * Choose, change or take off the picture one wears.
+ *
+ * @param props - Component props.
+ * @param props.account - Who is signed in.
+ * @returns The section.
+ */
+function Picture({ account }: { readonly account: AccountDto }): ReactNode {
+	const { t } = useTranslation();
+	const session = useSession();
+	const task = useTask();
+	const picker = useRef<HTMLInputElement>(null);
+	const [unreadable, setUnreadable] = useState(false);
+
+	/**
+	 * Wear the picture in a file, once it is small enough to send.
+	 *
+	 * @param file - What was picked.
+	 */
+	async function wear(file: File): Promise<void> {
+		const image = await shrinkPicture(file);
+
+		if (image === undefined) {
+			setUnreadable(true);
+
+			return;
+		}
+
+		task.run(function ask() {
+			return call("accounts/set-avatar", { image });
+		}, session.signedIn);
+	}
+
+	return (
+		<section className={styles["section"]}>
+			<h2 className={styles["section-title"]}>{t("account.picture")}</h2>
+			<p className={styles["note"]}>{t("account.picture-hint")}</p>
+			<input
+				ref={picker}
+				type="file"
+				accept="image/*"
+				hidden
+				onChange={function picked(event) {
+					const [file] = event.target.files ?? [];
+
+					// The same file can be picked again after a failed try.
+					event.target.value = "";
+					setUnreadable(false);
+
+					if (file) {
+						void wear(file);
+					}
+				}}
+			/>
+			<div className={styles["picture-row"]}>
+				<Avatar name={account.name} avatar={account.avatar} size="large" />
+				<div className={styles["actions"]}>
+					<Button
+						busy={task.busy}
+						onPress={function choose() {
+							picker.current?.click();
+						}}
+					>
+						{t(account.avatar === null ? "account.picture-choose" : "account.picture-change")}
+					</Button>
+					{account.avatar === null ? undefined : (
+						<Button
+							kind="bare"
+							icon="trash"
+							onPress={function remove() {
+								setUnreadable(false);
+
+								task.run(function ask() {
+									return call("accounts/remove-avatar", {});
+								}, session.signedIn);
+							}}
+						>
+							{t("account.picture-remove")}
+						</Button>
+					)}
+				</div>
+			</div>
+			{unreadable ? <Problem>{t("account.picture-unreadable")}</Problem> : undefined}
+			{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+		</section>
 	);
 }
 
@@ -218,6 +308,7 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 	return (
 		<div className={styles["narrow"]}>
 			<h1 className={styles["page-title"]}>{t("account.title")}</h1>
+			<Picture account={account} />
 			<Profile account={account} />
 			<PasswordChange />
 			<Install />
