@@ -1,0 +1,65 @@
+@use "../styles/api";
+
+.field {
+	display: grid;
+	gap: var(--space-1);
+	min-width: 0;
+
+	&[data-compact="true"] > .label {
+		@include api.visually-hidden;
+	}
+}
+
+.label {
+	@include api.label;
+}
+
+.input {
+	min-height: var(--control-height);
+	font-variant-numeric: tabular-nums;
+}
+
+.area {
+	min-height: var(--area-height);
+	padding-block: var(--space-3);
+	resize: vertical;
+}
+
+.input,
+.area {
+	width: 100%;
+	min-width: 0;
+	padding-inline: var(--space-3);
+	border: 0;
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+	transition: background-color var(--duration-fast) var(--easing-out);
+
+	&:hover {
+		background-color: var(--color-fill-strong);
+	}
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+
+	&[data-align="end"] {
+		text-align: end;
+	}
+
+	&[aria-invalid="true"] {
+		background-color: var(--color-bad-fill);
+	}
+}
+
+.hint {
+	@include api.caption;
+
+	&[data-tone="good"] {
+		color: var(--color-good);
+	}
+
+	&[data-tone="bad"] {
+		color: var(--color-bad);
+	}
+}

@@ -1,0 +1,236 @@
+import type { Clock, UnitOfWork } from "#core/shared/application/ports";
+import type { AccountId, IdentifierSource, SessionId } from "#core/shared/domain/identifiers";
+import { absent, type Lookup } from "#core/shared/domain/lookup";
+import { fail, type Result, succeed } from "#core/shared/domain/result";
+
+import type { Account, AccountLocale, ProfileChange } from "../domain/account";
+import type { DisplayName } from "../domain/display-name";
+import type { EmailAddress } from "../domain/email-address";
+import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
+import type { PaymentAlias } from "../domain/payment-alias";
+import { checkSession, sessionExpiry, type SessionToken } from "../domain/session";
+import type { AccountStore, PasswordHasher, SessionStore, SessionTokens } from "./ports";
+
+/**
+ * What the account service is assembled from.
+ */
+export interface AccountServiceParts {
+	readonly accounts: AccountStore;
+	readonly sessions: SessionStore;
+	readonly hasher: PasswordHasher;
+	readonly tokens: SessionTokens;
+	readonly ids: IdentifierSource;
+	readonly clock: Clock;
+	readonly unitOfWork: UnitOfWork;
+	/**
+	 * A hash no password matches. Signing in to an address with no account checks the attempt against it, so the answer
+	 * takes as long as for a real account and does not reveal which addresses have one.
+	 */
+	readonly decoyHash: PasswordHash;
+	/**
+	 * Told an account is being deleted, in the same step that deletes it: whatever else the app keeps for the account
+	 * goes or stays with it, never half.
+	 */
+	readonly onAccountDeleted: (accountId: AccountId) => void;
+}
+
+/**
+ * What someone gives to open an account.
+ */
+export interface SignUp {
+	readonly email: EmailAddress;
+	readonly name: DisplayName;
+	readonly password: NewPassword;
+	readonly locale: AccountLocale;
+}
+
+/**
+ * A device that has just signed in: whose account it is, and the token it must present from now on. The token exists
+ * only here; it cannot be read back later.
+ */
+export interface SignedIn {
+	readonly account: Account;
+	readonly token: SessionToken;
+}
+
+/**
+ * A request that presented a live session.
+ */
+export interface Authenticated {
+	readonly account: Account;
+	readonly sessionId: SessionId;
+}
+
+/**
+ * Accounts and their sessions: opening an account, signing in and out, and what a person changes about themselves.
+ */
+export interface AccountService {
+	signUp(input: SignUp): Promise<Result<SignedIn, { readonly kind: "email-taken" }>>;
+	signIn(email: EmailAddress, attempt: PasswordAttempt): Promise<Result<SignedIn, { readonly kind: "invalid-credentials" }>>;
+	authenticate(token: SessionToken): Result<Authenticated, { readonly kind: "not-signed-in" }>;
+	signOut(sessionId: SessionId): void;
+	/**
+	 * Forget the sessions that have ended, so the ones no device presents again do not pile up.
+	 */
+	purgeExpiredSessions(): void;
+	updateProfile(accountId: AccountId, change: ProfileChange): Result<Account, { readonly kind: "not-signed-in" }>;
+	/**
+	 * Where an account wants to be paid, for the people who share a group with it.
+	 */
+	paymentAliasOf(accountId: AccountId): Lookup<PaymentAlias>;
+	changePassword(
+		who: Authenticated,
+		current: PasswordAttempt,
+		next: NewPassword,
+	): Promise<Result<void, { readonly kind: "wrong-password" } | { readonly kind: "not-signed-in" }>>;
+	deleteAccount(
+		accountId: AccountId,
+		attempt: PasswordAttempt,
+	): Promise<Result<void, { readonly kind: "wrong-password" } | { readonly kind: "not-signed-in" }>>;
+}
+
+/**
+ * Build the account service.
+ *
+ * @param parts - Its stores, hasher, token mint, identifier source, clock and unit of work.
+ * @returns The service.
+ */
+export function createAccountService(parts: AccountServiceParts): AccountService {
+	const { accounts, sessions, hasher, tokens, ids, clock, unitOfWork, decoyHash, onAccountDeleted } = parts;
+
+	/**
+	 * Start a session for an account and hand out its token.
+	 *
+	 * @param account - Whose session it is.
+	 * @returns The account with the new token.
+	 */
+	function openSession(account: Account): SignedIn {
+		const token = tokens.mint();
+
+		sessions.insert({ id: ids.next<SessionId>(), accountId: account.id, expiresAt: sessionExpiry(clock()) }, tokens.hash(token));
+
+		return { account, token };
+	}
+
+	return {
+		async signUp(input) {
+			const passwordHash = await hasher.hash(input.password);
+
+			const account: Account = {
+				id: ids.next<AccountId>(),
+				email: input.email,
+				name: input.name,
+				locale: input.locale,
+				paymentAlias: absent,
+				createdAt: clock(),
+			};
+
+			// The account and its first session are kept together: an account nobody is signed in to is never left behind.
+			return unitOfWork.run(function keep() {
+				const inserted = accounts.insert({ account, passwordHash });
+
+				return inserted.ok ? succeed(openSession(account)) : inserted;
+			});
+		},
+
+		async signIn(email, attempt) {
+			const stored = accounts.findByEmail(email);
+			const matches = await hasher.verify(attempt, stored.found ? stored.value.passwordHash : decoyHash);
+
+			return stored.found && matches ? succeed(openSession(stored.value.account)) : fail({ kind: "invalid-credentials" });
+		},
+
+		authenticate(token) {
+			const session = sessions.findByTokenHash(tokens.hash(token));
+
+			if (!session.found) {
+				return fail({ kind: "not-signed-in" });
+			}
+
+			const check = checkSession(session.value, clock());
+
+			if (check.kind === "expired") {
+				sessions.delete(session.value.id);
+
+				return fail({ kind: "not-signed-in" });
+			}
+
+			const stored = accounts.findById(session.value.accountId);
+
+			if (!stored.found) {
+				return fail({ kind: "not-signed-in" });
+			}
+
+			if (check.kind === "extend") {
+				sessions.extend(session.value.id, check.expiresAt);
+			}
+
+			return succeed({ account: stored.value.account, sessionId: session.value.id });
+		},
+
+		signOut(sessionId) {
+			sessions.delete(sessionId);
+		},
+
+		purgeExpiredSessions() {
+			sessions.deleteExpired(clock());
+		},
+
+		updateProfile(accountId, change) {
+			return unitOfWork.run(function apply() {
+				accounts.updateProfile(accountId, change);
+
+				const stored = accounts.findById(accountId);
+
+				return stored.found ? succeed(stored.value.account) : fail({ kind: "not-signed-in" });
+			});
+		},
+
+		paymentAliasOf(accountId) {
+			const stored = accounts.findById(accountId);
+
+			return stored.found ? stored.value.account.paymentAlias : absent;
+		},
+
+		async changePassword(who, current, next) {
+			const stored = accounts.findById(who.account.id);
+
+			if (!stored.found) {
+				return fail({ kind: "not-signed-in" });
+			}
+
+			if (!(await hasher.verify(current, stored.value.passwordHash))) {
+				return fail({ kind: "wrong-password" });
+			}
+
+			const passwordHash = await hasher.hash(next);
+
+			// Whoever else held the old password is signed out in the same step the password changes.
+			unitOfWork.run(function replace() {
+				accounts.updatePasswordHash(who.account.id, passwordHash);
+				sessions.deleteOthers(who.account.id, who.sessionId);
+			});
+
+			return succeed(undefined);
+		},
+
+		async deleteAccount(accountId, attempt) {
+			const stored = accounts.findById(accountId);
+
+			if (!stored.found) {
+				return fail({ kind: "not-signed-in" });
+			}
+
+			if (!(await hasher.verify(attempt, stored.value.passwordHash))) {
+				return fail({ kind: "wrong-password" });
+			}
+
+			unitOfWork.run(function remove() {
+				onAccountDeleted(accountId);
+				accounts.delete(accountId);
+			});
+
+			return succeed(undefined);
+		},
+	};
+}

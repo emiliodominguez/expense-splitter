@@ -1,41 +1,21 @@
 {
-  "compilerOptions": {
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
-    "target": "ES2017"
-  },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+	"extends": "./config/tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["node"]
+	},
+	"include": [
+		"src/core",
+		"src/platform",
+		"src/contracts",
+		"src/locales",
+		"src/server",
+		"tests",
+		"scripts",
+		"config",
+		"vitest.config.ts",
+		"vite.web.config.ts",
+		"vite.server.config.ts",
+		"vite.worker.config.ts"
+	],
+	"exclude": ["node_modules", "out", "src/web"]
 }

@@ -1,0 +1,173 @@
+@use "../styles/api";
+
+.form {
+	display: grid;
+	gap: var(--space-4);
+	min-width: 0;
+}
+
+.pair {
+	display: grid;
+	gap: var(--space-4);
+}
+
+.group {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.legend {
+	@include api.label;
+
+	margin-block-end: var(--space-1);
+	padding: 0;
+}
+
+.rows {
+	display: grid;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-width: 0;
+	min-height: var(--control-height);
+	padding-block: var(--space-1);
+	border-block-end: var(--hairline) solid var(--color-hairline);
+}
+
+.row-name {
+	@include api.truncate;
+
+	flex: 1;
+}
+
+.row-field {
+	flex-shrink: 0;
+	width: var(--entry-width);
+}
+
+// A bill, line by line: each line is what it was and what it cost, then who had it.
+.bill {
+	display: grid;
+}
+
+.bill-line {
+	position: relative;
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+	padding-block: var(--space-4);
+	border-block-end: var(--hairline) solid var(--color-hairline);
+}
+
+.bill-what {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--entry-width);
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+.bill-who {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-5);
+	min-width: 0;
+}
+
+.bill-remove {
+	display: flex;
+	justify-content: end;
+}
+
+.hint {
+	@include api.caption;
+
+	&[data-tone="bad"] {
+		color: var(--color-bad);
+	}
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+}
+
+.summary {
+	display: grid;
+	gap: var(--space-1);
+	font-size: var(--font-size-lead);
+}
+
+.summary-amount {
+	@include api.heading;
+
+	font-size: var(--font-size-heading);
+}
+
+.section {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+.section-title {
+	@include api.heading;
+
+	font-size: var(--font-size-title);
+}
+
+.inline {
+	display: flex;
+	align-items: end;
+	gap: var(--space-2);
+	min-width: 0;
+
+	> :first-child {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+.note {
+	text-wrap: pretty;
+	color: var(--color-text-muted);
+}
+
+.narrow {
+	display: grid;
+	gap: var(--space-6);
+	width: 100%;
+	max-width: var(--measure-narrow);
+	margin-inline: auto;
+}
+
+.page-title {
+	@include api.heading;
+
+	font-size: var(--font-size-heading);
+	overflow-wrap: anywhere;
+}
+
+.link {
+	@include api.caption;
+
+	padding: var(--space-3);
+	overflow-wrap: anywhere;
+	color: var(--color-text);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+	user-select: all;
+}
+
+@media (width >= api.$breakpoint-phone) {
+	.pair {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

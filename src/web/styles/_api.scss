@@ -1,0 +1,78 @@
+// What SCSS Modules may use. It emits no CSS: tokens and reset are loaded once, by global.scss.
+@forward "breakpoints";
+
+/// Label role: short field labels, column headers and compact navigation.
+@mixin label {
+	font-size: var(--font-size-label);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-label);
+	color: var(--color-text-muted);
+}
+
+/// Caption role: secondary metadata only.
+@mixin caption {
+	font-size: var(--font-size-caption);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--line-height-label);
+	color: var(--color-text-muted);
+}
+
+/// Heading role in the display face.
+@mixin heading {
+	font-family: var(--font-display);
+	font-weight: var(--font-weight-semibold);
+	line-height: var(--line-height-tight);
+	letter-spacing: var(--letter-spacing-heading);
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+/// Amounts: figures of equal width, so columns of money line up.
+@mixin figures {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/// The visible keyboard focus every control shares.
+@mixin focus-ring {
+	outline: var(--focus-ring) solid var(--color-focus);
+	outline-offset: var(--focus-offset);
+}
+
+/// Strip a native button down to its content, keeping it a button.
+@mixin plain-button {
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	text-align: inherit;
+	color: inherit;
+	border: 0;
+	border-radius: 0;
+	background-color: transparent;
+	appearance: none;
+	cursor: pointer;
+
+	&:focus-visible {
+		@include focus-ring;
+	}
+}
+
+/// Keep an element for assistive technology and form posts while taking it off the screen.
+@mixin visually-hidden {
+	position: absolute;
+	overflow: hidden;
+	width: var(--visually-hidden-size);
+	height: var(--visually-hidden-size);
+	margin: 0;
+	padding: 0;
+	white-space: nowrap;
+	border: 0;
+	clip-path: var(--clip-hidden);
+}
+
+/// One line that ends in an ellipsis instead of wrapping or overflowing.
+@mixin truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

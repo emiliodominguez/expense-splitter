@@ -1,17 +1,51 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md
 
-## This is NOT the Next.js you know
+Project rules for coding agents. They extend the global preferences.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Amigastos is a shared-expenses app for any occasion: trips, flatmates, dinners, gifts, couples. The plan lives in [docs/roadmap.md](docs/roadmap.md); the interface follows [DESIGN.md](DESIGN.md).
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Working
 
-<!-- END:nextjs-agent-rules -->
+- `pnpm dev` runs the server and the web app with reload. `pnpm check` is the gate: format, lint, types, policies, tests and build. Run it before declaring work done.
+- Commits are conventional (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`), sentence-case subjects, authored by the person directing the work, with no co-author trailers (commitlint rejects them). Name branches `<type>/<topic>`.
+- Node and pnpm versions are pinned (`.node-version`, `package.json` engines) and dependencies are exact.
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## Architecture
 
-## Next.js upgrade reminders
+- `src/core/<context>/{domain,application,infrastructure}` plus a public `index.ts`. Domain imports only its own domain and `core/shared/domain`; application adds its own ports and `core/shared`; infrastructure may adapt other contexts only through their application services or public index.
+- `src/platform` holds technical services (SQLite, logging) and depends only on itself and the shared kernel.
+- `src/contracts` holds zod schemas and DTOs: only zod and other contracts. Every API procedure has an input schema and a DTO there.
+- `src/server` assembles the core and the platform behind HTTP and serves the built web app. It never imports web code.
+- `src/web` is the browser app. It imports only `contracts`, `locales` and itself.
+- `src/locales` is pure data.
+- The lint rule in `config/architecture.mjs` enforces all of this; `tests/policies/architecture.test.ts` pins its decisions.
+- A context that must react to another is told through a callback the app wires when it assembles them (`onAccountDeleted` in `src/server/app.ts`), running inside the caller's unit of work. Never call another context's repository.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Engineering practices
 
-<!-- END:nextjs-agent-upgrade -->
+1. **Opaque identifiers and parsed values.** Services take branded types (`Opaque` in `src/core/shared/domain/opaque.ts`), never a bare `string` or number. A raw value becomes one only at a boundary, through the one checking constructor of its type (`toWeight`).
+2. **Typed, exhaustive failures.** Expected failures are a per-operation union in a `Result`. Every `switch` over one ends in `assertNever`. The edge maps each kind to `{ code, params }`.
+3. **Functional core, imperative shell.** Decisions are pure functions over plain facts. The shell loads facts, calls the core and carries out its plan.
+4. **Deep modules.** A module hides real knowledge behind a small interface. Inline pass-throughs.
+5. **Behavior lives with the concept.** Rules sit next to their type. Prefer types that make invalid states impossible over checks that reject them.
+6. **High-signal tests.** Most tests hit the pure core with plain inputs. Use `test.each` for properties, a few real flows for the shell, and one test per failure kind at the edge.
+7. **Private data out of logs.** Log lines are a dotted English event name plus plain fields (`src/platform/log.ts`). Never log payloads, rows or requests.
+8. **Resilient remote calls.** Every call has a timeout. Retry only transient failures of safe operations. "Unavailable" is a typed failure.
+
+## Rules
+
+- Money is an integer count of minor units (`bigint`). Never use floating point for amounts. Division goes through `allocate` (`src/core/shared/domain/allocation.ts`), so shares always add up to the total.
+- An expense paid in another currency keeps two facts: what was paid (`original`) and what it cost the group (`amount`). The rate is never stored and the cost is never worked out again on the server: the person wrote both down. Balances, shares and splits are always in the group's currency.
+- The ways to divide an expense are one union (`Split` in `src/core/groups/domain/expense.ts`). A new way is a new case there, in the contract's `splitSchema` and in the stored `split_kind` check; a policy test keeps the three lists equal. A bill is divided in proportion to what each person had, in a unit where an equal part of any line is a whole number: never round a part before the final division.
+- An expense that comes back is carried by the newest expense of its series (`repeats` on the expense, `src/core/groups/domain/repeat.ts`); there is no separate schedule to drift from the ledger. `GroupService.postDue` writes what is due and moves the repeat on in one transaction per group, so it is safe to call at any time and any number of times.
+- What a group is for only decides which categories are offered (`occasionCategories`). Never make an expense's validity depend on the group's occasion.
+- Every command that creates a record takes an `operationId`: a retry returns the first result instead of creating a second one. Changes and deletions are idempotent by nature (deleting what is gone succeeds).
+- No human text in code. Interface text lives in `src/locales` (es-AR, en and pt-BR must match; a policy test fails otherwise). Errors carry dotted codes and params. Log and telemetry event names are dotted English.
+- Schema changes are new steps in the migration list; a released step is never edited.
+- A limit or a list both sides need (name lengths, the ways to split, the currencies, the occasions and their categories, the ways to come back) is written in the domain and in `src/contracts`, and a policy test in `tests/policies/single-source.test.ts` keeps the two equal. Never a third copy in the web app.
+- The database refuses what the domain forbids where it can: a record names only members of its own group (composite foreign keys), amounts are positive, and the kinds of split are checked.
+- Everything the web app keeps on the device goes through `src/web/lib/store.ts`, under a name that carries the account it belongs to, and is checked against its contract when read back: an older version of the app may have written it. Only additions (`expenses/add`, `payments/add`) wait without signal, in `src/web/lib/outbox.ts`; they are safe to send twice because of their `operationId`.
+- A change to a group is announced through `onGroupChanged`, which feeds the live stream. A new command that changes a group must go through the group service so it is announced.
+- Function declarations, not arrow functions assigned to constants. JSDoc on every function.
+- Styles are SCSS Modules read with bracket notation (`styles["class-name"]`), kebab-case classes, `@use` only, no `background` shorthand. Every literal comes from a token in `src/web/styles/tokens`; modules use `styles/_api.scss`. No inline styles.
+- Controls are custom, not native-looking; icons, checks and carets are SVG, never text glyphs. Check every screen at 320, 390, 768, 1024 and 1440 px wide with no horizontal overflow.

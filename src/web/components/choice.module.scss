@@ -1,0 +1,109 @@
+@use "../styles/api";
+
+// Options sit side by side while each keeps room for its word, and go on to a second row when they would not.
+.segmented {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(var(--segment-min-width), 1fr));
+	gap: var(--space-1);
+	padding: var(--space-1);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+}
+
+.segment {
+	position: relative;
+	display: grid;
+	min-width: 0;
+	cursor: pointer;
+}
+
+.segment-input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	border-radius: var(--radius-small);
+	appearance: none;
+	cursor: pointer;
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+
+	&:checked {
+		background-color: var(--color-surface);
+	}
+}
+
+.segment-text {
+	@include api.truncate;
+
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: var(--control-height-small);
+	padding-inline: var(--space-2);
+	font-size: var(--font-size-label);
+	font-weight: var(--font-weight-medium);
+	text-align: center;
+	color: var(--color-text-muted);
+	pointer-events: none;
+
+	.segment-input:checked + & {
+		color: var(--color-text);
+	}
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-width: 0;
+	min-height: var(--control-height);
+	cursor: pointer;
+}
+
+.check-input,
+.radio-input {
+	flex-shrink: 0;
+	width: var(--check-size);
+	height: var(--check-size);
+	margin: 0;
+	border-radius: var(--radius-small);
+	background-color: var(--color-fill-strong);
+	background-position: center;
+	background-repeat: no-repeat;
+	appearance: none;
+	cursor: pointer;
+	transition: background-color var(--duration-fast) var(--easing-out);
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+
+	&:checked {
+		background-color: var(--color-ink);
+	}
+}
+
+.check-input:checked {
+	// The tick is cut out of the fill, so it takes the color of the surface behind in both themes.
+	mask-image: url("./check-mask.svg");
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+}
+
+.radio-input {
+	border-radius: var(--radius-full);
+
+	&:checked {
+		border: var(--space-1) solid var(--color-ink);
+		background-color: var(--color-on-ink);
+	}
+}
+
+.check-text {
+	@include api.truncate;
+
+	flex: 1;
+}

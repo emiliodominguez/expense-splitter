@@ -1,23 +1,17 @@
-FROM node:26.15.1-bookworm-slim AS build
+FROM node:26.12.1-bookworm-slim AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .node-version ./
+COPY scripts/check-runtime.mjs scripts/
+RUN npm install -g "pnpm@$(node -p 'require("./package.json").engines.pnpm')" && pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build && pnpm prune --prod
+RUN pnpm build
 
-FROM node:26.15.1-bookworm-slim
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 DATABASE_URL=file:/data/amigastos.db
+# The server bundle inlines its dependencies, so the image holds Node and the build output: no node_modules.
+FROM node:26.12.1-bookworm-slim
+ENV NODE_ENV=production PORT=3000 AMIGASTOS_DATABASE=/data/amigastos.sqlite AMIGASTOS_WEB_DIR=/app/out/web
 WORKDIR /app
-COPY --from=build /app/package.json /app/next.config.ts /app/tsconfig.json ./
-COPY --from=build /app/node_modules ./node_modules
-# Next.js writes its cache under .next at runtime.
-COPY --from=build --chown=node:node /app/.next ./.next
-COPY --from=build /app/public ./public
-# Migrations are applied from disk at startup (instrumentation.ts).
-COPY --from=build /app/drizzle ./drizzle
-COPY --from=build /app/scripts/snapshot.mjs ./scripts/
+COPY --from=build /app/out ./out
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000
-CMD ["node_modules/.bin/next", "start"]
+CMD ["node", "--enable-source-maps", "out/server/main.js"]

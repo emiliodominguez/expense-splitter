@@ -1,0 +1,12 @@
+@use "@fontsource-variable/fraunces/wght.css";
+@use "tokens/color";
+@use "tokens/scale";
+@use "reset";
+
+body {
+	font-family: var(--font-body);
+	font-size: var(--font-size-body);
+	line-height: var(--line-height-body);
+	color: var(--color-text);
+	background-color: var(--color-surface);
+}

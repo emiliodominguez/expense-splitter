@@ -1,0 +1,100 @@
+@use "../styles/api";
+
+.shell {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	min-height: var(--viewport-height);
+}
+
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	width: 100%;
+	max-width: var(--measure-wide);
+	min-height: var(--control-height);
+	margin-inline: auto;
+	padding: var(--space-3) var(--space-4);
+}
+
+.brand {
+	@include api.heading;
+
+	font-size: var(--font-size-title);
+	text-decoration: none;
+	color: inherit;
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+}
+
+.account {
+	@include api.label;
+
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-width: 0;
+	min-height: var(--control-height-small);
+	padding-inline: var(--space-3);
+	text-decoration: none;
+	color: var(--color-text);
+	border-radius: var(--radius-full);
+	background-color: var(--color-fill);
+
+	&:hover {
+		background-color: var(--color-fill-strong);
+	}
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+}
+
+.account-name {
+	@include api.truncate;
+}
+
+.main {
+	width: 100%;
+	max-width: var(--measure-wide);
+	margin-inline: auto;
+	padding: var(--space-4) var(--space-4) var(--space-8);
+}
+
+.message {
+	display: grid;
+	align-content: center;
+	justify-items: start;
+	gap: var(--space-4);
+	max-width: var(--measure-narrow);
+	min-height: var(--viewport-height);
+	margin-inline: auto;
+	padding: var(--space-6) var(--space-5);
+
+	.main > & {
+		min-height: 0;
+		padding-inline: 0;
+	}
+}
+
+.message-title {
+	@include api.heading;
+
+	font-size: var(--font-size-display);
+}
+
+.message-body {
+	font-size: var(--font-size-lead);
+	text-wrap: pretty;
+	color: var(--color-text-muted);
+}
+
+@media (width >= api.$breakpoint-tablet) {
+	.bar,
+	.main {
+		padding-inline: var(--space-6);
+	}
+}

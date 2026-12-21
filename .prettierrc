@@ -1,3 +1,18 @@
 {
-    "printWidth": 150
+	"printWidth": 150,
+	"tabWidth": 4,
+	"useTabs": true,
+	"semi": true,
+	"singleQuote": false,
+	"trailingComma": "all",
+	"endOfLine": "lf",
+	"arrowParens": "always",
+	"bracketSameLine": false,
+	"proseWrap": "preserve",
+	"overrides": [
+		{
+			"files": ["*.yml", "*.yaml"],
+			"options": { "useTabs": false, "tabWidth": 2 }
+		}
+	]
 }

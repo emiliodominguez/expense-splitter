@@ -1,0 +1,244 @@
+import { type ReactNode, useState } from "react";
+
+import type { AccountDto } from "#contracts/accounts";
+import { limits } from "#contracts/limits";
+import { type Locale, locales } from "#locales/types";
+
+import { Button } from "../components/button";
+import { TextField } from "../components/field";
+import { Problem } from "../components/money";
+import { Select } from "../components/select";
+import { Sheet } from "../components/sheet";
+import { call, troubleMessage } from "../lib/api";
+import { forgetAccount } from "../lib/device";
+import { useTranslation } from "../lib/i18n";
+import { navigate } from "../lib/router";
+import { useSession } from "../lib/session";
+import { useTask } from "../lib/task";
+
+import styles from "./forms.module.scss";
+
+/**
+ * Change one's name and the language the app speaks.
+ *
+ * @param props - Component props.
+ * @param props.account - Who is signed in.
+ * @returns The form.
+ */
+function Profile({ account }: { readonly account: AccountDto }): ReactNode {
+	const { t } = useTranslation();
+	const session = useSession();
+	const task = useTask();
+	const [name, setName] = useState(account.name);
+	const [language, setLanguage] = useState<Locale>(account.locale);
+	const [paymentAlias, setPaymentAlias] = useState(account.paymentAlias ?? "");
+	const [saved, setSaved] = useState(false);
+
+	return (
+		<form
+			className={styles["section"]}
+			onSubmit={function submit(event) {
+				event.preventDefault();
+				setSaved(false);
+
+				task.run(
+					function ask() {
+						// Nothing typed means the person does not say where.
+						return call("accounts/update-profile", {
+							name,
+							locale: language,
+							paymentAlias: paymentAlias.trim() === "" ? null : paymentAlias,
+						});
+					},
+					function show(updated) {
+						session.signedIn(updated);
+						setSaved(true);
+					},
+				);
+			}}
+		>
+			<h2 className={styles["section-title"]}>{t("account.profile")}</h2>
+			<p className={styles["note"]}>{account.email}</p>
+			<TextField label={t("auth.name")} value={name} onChange={setName} autoComplete="name" required maxLength={limits.nameMaxLength} />
+			<Select
+				label={t("account.language")}
+				value={language}
+				options={locales.map(function toOption(locale) {
+					return { value: locale, text: t(`languages.${locale}`) };
+				})}
+				onChange={setLanguage}
+			/>
+			<TextField
+				label={t("account.payment-alias")}
+				value={paymentAlias}
+				onChange={setPaymentAlias}
+				hint={t("account.payment-alias-hint")}
+				maxLength={limits.paymentAliasMaxLength}
+			/>
+			{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+			<div className={styles["actions"]}>
+				<Button kind="primary" type="submit" busy={task.busy}>
+					{t("actions.save")}
+				</Button>
+				{saved ? <output className={styles["hint"]}>{t("account.saved")}</output> : undefined}
+			</div>
+		</form>
+	);
+}
+
+/**
+ * Replace one's password, proving the current one.
+ *
+ * @returns The form.
+ */
+function PasswordChange(): ReactNode {
+	const { t } = useTranslation();
+	const task = useTask();
+	const [currentPassword, setCurrentPassword] = useState("");
+	const [newPassword, setNewPassword] = useState("");
+	const [saved, setSaved] = useState(false);
+
+	return (
+		<form
+			className={styles["section"]}
+			onSubmit={function submit(event) {
+				event.preventDefault();
+				setSaved(false);
+
+				task.run(
+					function ask() {
+						return call("accounts/change-password", { currentPassword, newPassword });
+					},
+					function clear() {
+						setCurrentPassword("");
+						setNewPassword("");
+						setSaved(true);
+					},
+				);
+			}}
+		>
+			<h2 className={styles["section-title"]}>{t("account.password")}</h2>
+			<TextField
+				label={t("account.current-password")}
+				value={currentPassword}
+				onChange={setCurrentPassword}
+				type="password"
+				autoComplete="current-password"
+				required
+			/>
+			<TextField
+				label={t("account.new-password")}
+				value={newPassword}
+				onChange={setNewPassword}
+				type="password"
+				autoComplete="new-password"
+				hint={t("auth.password-hint", { minimum: limits.passwordMinLength })}
+				required
+			/>
+			{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+			<div className={styles["actions"]}>
+				<Button type="submit" busy={task.busy}>
+					{t("account.change-password")}
+				</Button>
+				{saved ? <output className={styles["hint"]}>{t("account.password-saved")}</output> : undefined}
+			</div>
+		</form>
+	);
+}
+
+/**
+ * One's account: profile, password, signing out and deleting it.
+ *
+ * @param props - Component props.
+ * @param props.account - Who is signed in.
+ * @returns The screen.
+ */
+export function AccountScreen({ account }: { readonly account: AccountDto }): ReactNode {
+	const { t } = useTranslation();
+	const session = useSession();
+	const task = useTask();
+	const [deleting, setDeleting] = useState(false);
+	const [password, setPassword] = useState("");
+
+	/**
+	 * Leave the signed-in part of the app.
+	 */
+	function leave(): void {
+		navigate("/", "replace");
+		session.signedOut();
+	}
+
+	/**
+	 * Leave for good: the account is gone, and so is everything of it on this device.
+	 */
+	function leaveForGood(): void {
+		leave();
+		void forgetAccount(account.id);
+	}
+
+	return (
+		<div className={styles["narrow"]}>
+			<h1 className={styles["page-title"]}>{t("account.title")}</h1>
+			<Profile account={account} />
+			<PasswordChange />
+			<section className={styles["section"]}>
+				<h2 className={styles["section-title"]}>{t("account.session")}</h2>
+				{task.trouble && !deleting ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+				<div className={styles["actions"]}>
+					<Button
+						busy={task.busy && !deleting}
+						onPress={function signOut() {
+							task.run(function ask() {
+								return call("accounts/sign-out", {});
+							}, leave);
+						}}
+					>
+						{t("account.sign-out")}
+					</Button>
+					<Button
+						kind="danger"
+						icon="trash"
+						onPress={function confirm() {
+							setDeleting(true);
+						}}
+					>
+						{t("account.delete")}
+					</Button>
+				</div>
+			</section>
+			{deleting ? (
+				<Sheet
+					title={t("account.delete-title")}
+					onClose={function close() {
+						setDeleting(false);
+					}}
+				>
+					<form
+						className={styles["form"]}
+						onSubmit={function submit(event) {
+							event.preventDefault();
+
+							task.run(function ask() {
+								return call("accounts/delete", { password });
+							}, leaveForGood);
+						}}
+					>
+						<p className={styles["note"]}>{t("account.delete-body")}</p>
+						<TextField
+							label={t("auth.password")}
+							value={password}
+							onChange={setPassword}
+							type="password"
+							autoComplete="current-password"
+							required
+						/>
+						{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+						<Button kind="danger" type="submit" icon="trash" busy={task.busy} wide>
+							{t("account.delete")}
+						</Button>
+					</form>
+				</Sheet>
+			) : undefined}
+		</div>
+	);
+}

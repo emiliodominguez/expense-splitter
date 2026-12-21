@@ -19,7 +19,7 @@ umask 077
 
 # Set before the snapshot starts, so one that fails halfway leaves no plain copy in the volume either.
 trap 'docker compose exec -T web rm -f "/data/$snapshot"; rm -f "backups/$snapshot"' EXIT
-docker compose exec -T web node scripts/snapshot.mjs "/data/$snapshot"
+docker compose exec -T web node out/server/snapshot.js "/data/$snapshot"
 docker compose cp "web:/data/$snapshot" "backups/$snapshot"
 age -R "$recipient" -o "backups/$snapshot.age" "backups/$snapshot"
 

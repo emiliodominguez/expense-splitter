@@ -1,0 +1,75 @@
+@use "../styles/api";
+
+.sheet {
+	inset: 0;
+	inset-block-start: auto;
+	overflow: visible;
+	width: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	border: 0;
+	background-color: transparent;
+
+	&::backdrop {
+		background-color: var(--color-scrim);
+	}
+
+	&[open] > .panel {
+		animation: rise var(--duration-sheet) var(--easing-out);
+	}
+}
+
+.panel {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	max-height: var(--sheet-max-height);
+	padding-block-end: env(safe-area-inset-bottom);
+	background-color: var(--color-surface);
+	border-start-end-radius: var(--radius-sheet);
+	border-start-start-radius: var(--radius-sheet);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-4) var(--space-2) var(--space-5);
+}
+
+.title {
+	@include api.heading;
+
+	min-width: 0;
+	font-size: var(--font-size-title);
+}
+
+.body {
+	display: grid;
+	overflow-y: auto;
+	gap: var(--space-5);
+	padding: var(--space-3) var(--space-5) var(--space-5);
+	overscroll-behavior: contain;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(var(--sheet-rise));
+	}
+}
+
+@media (width >= api.$breakpoint-tablet) {
+	.sheet {
+		inset-block-start: 0;
+		width: min(100% - var(--space-7), var(--measure));
+		margin: auto;
+	}
+
+	.panel {
+		border-radius: var(--radius-sheet);
+	}
+}

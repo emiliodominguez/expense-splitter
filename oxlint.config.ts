@@ -1,0 +1,93 @@
+import { defineConfig } from "oxlint";
+
+import { importGroups, jsdocRules, layoutRules } from "./config/lint-policy.mjs";
+
+export default defineConfig({
+	plugins: ["typescript", "import", "jsdoc", "vitest", "oxc", "unicorn", "react", "jsx-a11y"],
+	jsPlugins: [
+		"eslint-plugin-simple-import-sort",
+		{ name: "layout", specifier: "@stylistic/eslint-plugin" },
+		{ name: "jsdoc-js", specifier: "eslint-plugin-jsdoc" },
+		{ name: "workspace", specifier: "./config/oxlint-workspace.mjs" },
+	],
+	ignorePatterns: ["**/node_modules/**", "out/**", "coverage/**", ".claude/**"],
+	categories: { correctness: "error", suspicious: "error", perf: "error" },
+	options: { typeAware: true },
+	rules: {
+		...jsdocRules,
+		...layoutRules,
+		"func-style": ["error", "declaration", { allowArrowFunctions: false }],
+		eqeqeq: ["error", "always"],
+		"no-console": "error",
+		"no-var": "error",
+		"prefer-const": "error",
+		"no-unused-vars": "error",
+		"no-param-reassign": "error",
+		"import/no-cycle": "error",
+		"import/no-default-export": "error",
+		"import/no-unassigned-import": ["error", { allow: ["**/*.scss"] }],
+		"typescript/consistent-type-imports": "error",
+		"typescript/no-import-type-side-effects": "error",
+		"typescript/no-explicit-any": "error",
+		"typescript/no-non-null-assertion": "error",
+		"typescript/no-floating-promises": "error",
+		"typescript/no-misused-promises": "error",
+		"typescript/await-thenable": "error",
+		"typescript/switch-exhaustiveness-check": ["error", { considerDefaultExhaustiveForUnions: true }],
+		"typescript/no-unsafe-argument": "error",
+		"typescript/no-unsafe-assignment": "error",
+		"typescript/no-unsafe-call": "error",
+		"typescript/no-unsafe-member-access": "error",
+		"typescript/no-unsafe-return": "error",
+		"typescript/no-unnecessary-type-assertion": "error",
+		"typescript/only-throw-error": "error",
+		"typescript/prefer-promise-reject-errors": "error",
+		"typescript/require-await": "error",
+		"typescript/return-await": ["error", "in-try-catch"],
+		"unicorn/filename-case": ["error", { case: "kebabCase" }],
+		"unicorn/prefer-node-protocol": "error",
+		"react/rules-of-hooks": "error",
+		"react/exhaustive-deps": "error",
+		"react/jsx-key": "error",
+		"react/self-closing-comp": "error",
+		"react/jsx-no-useless-fragment": "error",
+		"react/react-in-jsx-scope": "off",
+		"react/no-unstable-nested-components": ["error", { allowAsProps: true }],
+		"simple-import-sort/imports": ["error", { groups: importGroups }],
+		"simple-import-sort/exports": "error",
+		"workspace/architecture": "error",
+		"workspace/no-hardcoded-text": "error",
+		"workspace/style-module-access": "error",
+		"workspace/style-boundaries": "error",
+	},
+	overrides: [
+		{
+			files: ["*.config.ts", "*.config.mjs", "config/**"],
+			rules: { "import/no-default-export": "off" },
+		},
+		{
+			files: ["scripts/**", "config/**"],
+			rules: { "no-console": "off" },
+		},
+		{
+			// Where a raw value becomes an opaque one: these helpers cast once, naming the type only in their result. Everything
+			// else goes through them.
+			files: ["src/core/shared/domain/opaque.ts", "src/core/shared/domain/identifiers.ts"],
+			rules: { "typescript/no-unnecessary-type-parameters": "off", "typescript/no-unsafe-type-assertion": "off" },
+		},
+		{
+			files: ["**/*.mjs", "**/*.js"],
+			rules: {
+				"typescript/no-unsafe-argument": "off",
+				"typescript/no-unsafe-assignment": "off",
+				"typescript/no-unsafe-call": "off",
+				"typescript/no-unsafe-member-access": "off",
+				"typescript/no-unsafe-return": "off",
+			},
+		},
+		{
+			files: ["**/*.test.ts", "tests/**"],
+			rules: { "typescript/no-non-null-assertion": "off", "vitest/valid-expect": ["error", { maxArgs: 2 }] },
+		},
+	],
+});

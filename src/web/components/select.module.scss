@@ -1,0 +1,89 @@
+@use "../styles/api";
+
+.select {
+	position: relative;
+	display: grid;
+	gap: var(--space-1);
+	min-width: 0;
+
+	&[data-compact="true"] > .label {
+		@include api.visually-hidden;
+	}
+}
+
+.label {
+	@include api.label;
+}
+
+.native {
+	@include api.visually-hidden;
+}
+
+// The list opens right under the button: it is taken out of flow where it would otherwise sit.
+.control {
+	position: relative;
+	min-width: 0;
+}
+
+.button {
+	@include api.plain-button;
+
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-height);
+	padding-inline: var(--space-3);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+	transition: background-color var(--duration-fast) var(--easing-out);
+
+	&:hover {
+		background-color: var(--color-fill-strong);
+	}
+}
+
+.value {
+	@include api.truncate;
+}
+
+.list {
+	position: absolute;
+	z-index: var(--layer-listbox);
+	inset-inline: 0;
+	overflow-y: auto;
+	max-height: var(--listbox-max-height);
+	margin-block-start: var(--space-1);
+	padding: var(--space-1);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill-strong);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	min-height: var(--control-height-small);
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-small);
+	cursor: pointer;
+
+	&[data-active="true"] {
+		background-color: var(--color-surface);
+	}
+
+	&[aria-selected="true"] {
+		font-weight: var(--font-weight-medium);
+	}
+}
+
+.option-text {
+	@include api.truncate;
+}

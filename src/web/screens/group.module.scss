@@ -1,0 +1,270 @@
+@use "../styles/api";
+
+.screen {
+	display: grid;
+	gap: var(--space-5);
+	min-width: 0;
+}
+
+.stack {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-4);
+	max-width: var(--measure);
+	margin-inline: auto;
+}
+
+// Said when what is shown is the device's own copy, not the server's answer.
+.notice {
+	@include api.caption;
+
+	display: block;
+	padding: var(--space-3);
+	text-wrap: pretty;
+	color: var(--color-text);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+}
+
+.note {
+	text-wrap: pretty;
+	color: var(--color-text-muted);
+}
+
+.header {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+.back {
+	@include api.label;
+
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	gap: var(--space-1);
+	min-height: var(--control-height-small);
+	text-decoration: none;
+
+	&:hover {
+		color: var(--color-text);
+	}
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+}
+
+.title {
+	@include api.heading;
+
+	font-size: var(--font-size-heading);
+	overflow-wrap: anywhere;
+}
+
+.hero {
+	display: grid;
+	gap: var(--space-1);
+	padding-block: var(--space-3);
+
+	&[data-direction="owed"] {
+		color: var(--color-good);
+	}
+
+	&[data-direction="owes"] {
+		color: var(--color-bad);
+	}
+}
+
+.hero-word {
+	font-size: var(--font-size-lead);
+	font-weight: var(--font-weight-medium);
+}
+
+.hero-amount {
+	@include api.heading;
+	@include api.figures;
+
+	font-size: var(--font-size-hero);
+	letter-spacing: var(--letter-spacing-hero);
+
+	// A long amount steps down a size so it still fits a narrow phone, and breaks rather than overflow if it must.
+	&[data-long="true"] {
+		font-size: var(--font-size-heading);
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+}
+
+.columns {
+	display: grid;
+	gap: var(--space-7);
+	min-width: 0;
+}
+
+.activity,
+.balances,
+.people {
+	display: none;
+	align-content: start;
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+[data-view="activity"] > .activity,
+[data-view="balances"] > .balances,
+[data-view="people"] > .people {
+	display: grid;
+}
+
+.section-title {
+	@include api.visually-hidden;
+}
+
+.subsection-title {
+	@include api.label;
+
+	margin-block-start: var(--space-5);
+}
+
+.list {
+	display: grid;
+	min-width: 0;
+}
+
+.row {
+	@include api.plain-button;
+
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	width: 100%;
+	min-width: 0;
+	padding-block: var(--space-3);
+	border-block-end: var(--hairline) solid var(--color-hairline);
+
+	&:hover .row-name {
+		text-decoration: underline;
+	}
+}
+
+.line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-width: 0;
+	min-height: var(--control-height);
+	padding-block: var(--space-2);
+	border-block-end: var(--hairline) solid var(--color-hairline);
+}
+
+.transfer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2) var(--space-3);
+	min-width: 0;
+	padding-block: var(--space-2);
+	border-block-end: var(--hairline) solid var(--color-hairline);
+}
+
+.transfer-actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--space-1);
+	margin-inline-start: auto;
+}
+
+.row-main {
+	display: grid;
+	flex: 1;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.row-name {
+	@include api.truncate;
+
+	min-width: 0;
+	font-weight: var(--font-weight-medium);
+}
+
+.row-meta {
+	@include api.caption;
+	@include api.truncate;
+
+	&[data-tone="bad"] {
+		white-space: normal;
+		color: var(--color-bad);
+	}
+}
+
+// What was written on this device and is not on the server yet.
+.pending {
+	display: grid;
+	gap: var(--space-2);
+	min-width: 0;
+	margin-block-end: var(--space-5);
+}
+
+.row-side {
+	display: grid;
+	flex-shrink: 0;
+	justify-items: end;
+	gap: var(--space-1);
+	font-weight: var(--font-weight-medium);
+}
+
+@media (width >= api.$breakpoint-laptop) {
+	.tabs {
+		display: none;
+	}
+
+	.columns {
+		grid-template-columns: minmax(0, 1fr) var(--column-side);
+		grid-template-areas:
+			"activity balances"
+			"activity people";
+		align-items: start;
+		column-gap: var(--space-8);
+	}
+
+	.columns > .activity,
+	.columns > .balances,
+	.columns > .people {
+		display: grid;
+	}
+
+	.activity {
+		grid-area: activity;
+	}
+
+	.balances {
+		grid-area: balances;
+	}
+
+	.people {
+		grid-area: people;
+	}
+
+	.section-title {
+		@include api.heading;
+
+		position: static;
+		overflow: visible;
+		width: auto;
+		height: auto;
+		font-size: var(--font-size-title);
+		clip-path: none;
+	}
+}

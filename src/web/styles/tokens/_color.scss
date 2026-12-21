@@ -1,0 +1,38 @@
+// Color tokens. Warm paper neutrals carry the interface; color is reserved for meaning (good, middling, bad) and focus.
+:root {
+	color-scheme: light dark;
+
+	--color-surface: #fbfaf7;
+	--color-fill: #f1eee7;
+	--color-fill-strong: #e6e1d6;
+	--color-hairline: #ddd7ca;
+	--color-text: #1c1a17;
+	--color-text-muted: #6a655c;
+	--color-ink: #1c1a17;
+	--color-on-ink: #fbfaf7;
+	--color-good: #17754a;
+	--color-middling: #8a5a00;
+	--color-bad: #b9302a;
+	--color-bad-fill: #f8e7e4;
+	--color-focus: #3451c6;
+	--color-scrim: rgb(28 26 23 / 45%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-surface: #151412;
+		--color-fill: #211f1c;
+		--color-fill-strong: #2d2a26;
+		--color-hairline: #38342f;
+		--color-text: #f2efe9;
+		--color-text-muted: #a49e93;
+		--color-ink: #f2efe9;
+		--color-on-ink: #151412;
+		--color-good: #5ccb8f;
+		--color-middling: #e0b050;
+		--color-bad: #f27c73;
+		--color-bad-fill: #331c1a;
+		--color-focus: #93a6ff;
+		--color-scrim: rgb(0 0 0 / 60%);
+	}
+}

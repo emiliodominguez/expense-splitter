@@ -1,0 +1,5 @@
+// Widths where layouts change. Media and container queries cannot read custom properties, so these are Sass values.
+$breakpoint-phone: 390px;
+$breakpoint-tablet: 768px;
+$breakpoint-laptop: 1024px;
+$breakpoint-desktop: 1440px;

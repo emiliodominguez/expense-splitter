@@ -1,0 +1,36 @@
+@use "../styles/api";
+
+.money {
+	@include api.figures;
+}
+
+.standing {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: flex-end;
+	gap: var(--space-1);
+	color: var(--color-text-muted);
+
+	&[data-direction="owed"] {
+		color: var(--color-good);
+	}
+
+	&[data-direction="owes"] {
+		color: var(--color-bad);
+	}
+}
+
+.standing-word {
+	font-size: var(--font-size-caption);
+}
+
+.problem {
+	padding: var(--space-3);
+	font-size: var(--font-size-label);
+	line-height: var(--line-height-label);
+	text-wrap: pretty;
+	color: var(--color-bad);
+	border-radius: var(--radius-control);
+	background-color: var(--color-bad-fill);
+}

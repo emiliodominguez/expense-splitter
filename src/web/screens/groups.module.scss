@@ -1,0 +1,103 @@
+@use "../styles/api";
+
+.screen {
+	display: grid;
+	gap: var(--space-5);
+	max-width: var(--measure);
+	margin-inline: auto;
+}
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+}
+
+.title {
+	@include api.heading;
+
+	font-size: var(--font-size-heading);
+}
+
+// Said when what is shown is the device's own copy, not the server's answer.
+.notice {
+	@include api.caption;
+
+	display: block;
+	padding: var(--space-3);
+	text-wrap: pretty;
+	color: var(--color-text);
+	border-radius: var(--radius-control);
+	background-color: var(--color-fill);
+}
+
+.note {
+	text-wrap: pretty;
+	color: var(--color-text-muted);
+}
+
+.stack,
+.form {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-4);
+}
+
+.form {
+	justify-items: stretch;
+}
+
+.empty {
+	display: grid;
+	gap: var(--space-2);
+	padding-block: var(--space-6);
+}
+
+.empty-title {
+	@include api.heading;
+
+	font-size: var(--font-size-title);
+}
+
+.list {
+	display: grid;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--control-height);
+	padding-block: var(--space-4);
+	text-decoration: none;
+	color: inherit;
+	border-block-end: var(--hairline) solid var(--color-hairline);
+
+	&:focus-visible {
+		@include api.focus-ring;
+	}
+
+	&:hover .row-name {
+		text-decoration: underline;
+	}
+}
+
+.row-main {
+	display: grid;
+	flex: 1;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.row-name {
+	@include api.truncate;
+
+	font-size: var(--font-size-lead);
+	font-weight: var(--font-weight-medium);
+}
+
+.row-meta {
+	@include api.caption;
+}

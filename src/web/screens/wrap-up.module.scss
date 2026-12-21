@@ -1,0 +1,162 @@
+@use "../styles/api";
+
+.wrap-up {
+	display: grid;
+	gap: var(--space-4);
+	min-width: 0;
+}
+
+.note {
+	text-wrap: pretty;
+	color: var(--color-text-muted);
+}
+
+.caption {
+	@include api.caption;
+
+	overflow-wrap: anywhere;
+}
+
+.total {
+	display: grid;
+	gap: var(--space-1);
+}
+
+.total-amount {
+	@include api.heading;
+
+	font-size: var(--font-size-title);
+	overflow-wrap: anywhere;
+}
+
+// How far along something is: a flat track with its filled part.
+.track {
+	display: block;
+	overflow: hidden;
+	width: 100%;
+	height: var(--bar-height);
+	border-radius: var(--radius-full);
+	background-color: var(--color-fill);
+}
+
+.fill {
+	fill: var(--color-text-muted);
+}
+
+.budget {
+	display: grid;
+	gap: var(--space-2);
+
+	&[data-use="good"] {
+		.fill {
+			fill: var(--color-good);
+		}
+
+		.budget-figure {
+			color: var(--color-good);
+		}
+	}
+
+	&[data-use="middling"] {
+		.fill {
+			fill: var(--color-middling);
+		}
+
+		.budget-figure {
+			color: var(--color-middling);
+		}
+	}
+
+	&[data-use="bad"] {
+		.fill {
+			fill: var(--color-bad);
+		}
+
+		.budget-figure {
+			color: var(--color-bad);
+		}
+	}
+}
+
+.budget-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-1) var(--space-3);
+}
+
+.budget-figure {
+	@include api.figures;
+
+	font-weight: var(--font-weight-semibold);
+}
+
+.list {
+	display: grid;
+	gap: var(--space-3);
+}
+
+.category {
+	display: grid;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.category-line {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-width: 0;
+}
+
+.name {
+	@include api.truncate;
+
+	min-width: 0;
+	font-weight: var(--font-weight-medium);
+	text-align: start;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+
+	th,
+	td {
+		padding-block: var(--space-2);
+		border-block-end: var(--hairline) solid var(--color-hairline);
+	}
+
+	thead th {
+		@include api.caption;
+
+		font-weight: var(--font-weight-regular);
+		text-align: start;
+	}
+
+	thead .number {
+		text-align: end;
+	}
+}
+
+.table-caption {
+	@include api.label;
+
+	padding-block-end: var(--space-1);
+	text-align: start;
+}
+
+.number {
+	@include api.figures;
+
+	text-align: end;
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+}

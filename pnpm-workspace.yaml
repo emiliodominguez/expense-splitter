@@ -1,3 +1,6 @@
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
+saveExact: true
+strictPeerDependencies: true
+engineStrict: true
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
