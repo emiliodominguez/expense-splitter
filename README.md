@@ -44,11 +44,15 @@ Environment variables, all optional (see `.env.example`):
 Without the two mail settings the app works, but nobody can reset a forgotten password. Any provider that takes SMTP over TLS
 on port 465 works, so changing provider is changing one variable.
 
+Notifications need no setting: the server makes its own key pair on first start and keeps it in the database. To notify a
+device it calls that device's browser push service (Google, Mozilla, Apple or Microsoft) over HTTPS, so the server needs to
+reach them. What it sends is encrypted for the device; the push service in between cannot read it.
+
 ## Layout
 
 ```
 src/core        domain, by bounded context; shared kernel in core/shared
-src/platform    technical services: SQLite, logging, mail
+src/platform    technical services: SQLite, logging, mail, web push
 src/contracts   zod schemas and DTOs shared by server and web
 src/server      HTTP server: the API and the built web app
 src/web         React web app; src/web/worker is the service worker that keeps it for offline use

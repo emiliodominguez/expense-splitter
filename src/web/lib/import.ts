@@ -316,8 +316,14 @@ export function readSplitwise(text: string, currency: Currency): ImportPlan | un
  * One call that brings an entry into a group.
  */
 export type ImportCall =
-	| { readonly name: "expenses/add"; readonly input: { readonly operationId: string; readonly groupId: string; readonly expense: ExpenseInput } }
-	| { readonly name: "payments/add"; readonly input: { readonly operationId: string; readonly groupId: string; readonly payment: PaymentInput } };
+	| {
+			readonly name: "expenses/add";
+			readonly input: { readonly operationId: string; readonly groupId: string; readonly expense: ExpenseInput; readonly quiet: true };
+	  }
+	| {
+			readonly name: "payments/add";
+			readonly input: { readonly operationId: string; readonly groupId: string; readonly payment: PaymentInput; readonly quiet: true };
+	  };
 
 /**
  * The calls that bring a file's entries into a group, oldest first. Each carries the operation it was given, so sending
@@ -354,7 +360,10 @@ export function importCalls(
 
 			calls.push({
 				day: entry.day,
-				call: { name: "payments/add", input: { operationId, groupId, payment: { from, to, amount: String(entry.amount), day: entry.day } } },
+				call: {
+					name: "payments/add",
+					input: { operationId, groupId, payment: { from, to, amount: String(entry.amount), day: entry.day }, quiet: true },
+				},
 			});
 		} else {
 			const paidBy = memberOf[entry.paidBy];
@@ -392,6 +401,7 @@ export function importCalls(
 							note: null,
 							repeats: null,
 						},
+						quiet: true,
 					},
 				},
 			});

@@ -1,7 +1,9 @@
 import type { Server } from "node:http";
 
 import { createAccounts, createScryptHasher } from "#core/accounts/index";
-import { createGroups } from "#core/groups/index";
+import { createGroups, type GroupActivity } from "#core/groups/index";
+import { createNotifications } from "#core/notifications/index";
+import type { SessionId } from "#core/shared/domain/identifiers";
 import { absent, found } from "#core/shared/domain/lookup";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 import { randomIdentifiers } from "#platform/identifiers";
@@ -15,12 +17,14 @@ import { createAccountsRunners } from "./api/accounts-procedures";
 import { createAvatars } from "./api/avatars";
 import { createGroupsRunners } from "./api/groups-procedures";
 import { createGroupHub, createLive } from "./api/live";
+import { createNotificationsRunners } from "./api/notifications-procedures";
 import { indexRunners } from "./api/procedure";
 import { createRateLimiter, type RateLimit } from "./api/rate-limiter";
 import { createApi } from "./api/router";
 import type { Environment } from "./environment";
 import { createHttpServer } from "./http";
 import { migrations } from "./migrations";
+import { createNotifier } from "./notifier";
 import { createResetCourier } from "./reset-mail";
 
 /**
@@ -119,9 +123,10 @@ async function listen(server: Server, port: number): Promise<Result<number, Port
  * @param environment - The server's settings.
  * @param version - Version the health check reports.
  * @param log - Where the app reports what it does.
+ * @param push - Makes the requests to browsers' push services. The network's own by default; tests pass their own.
  * @returns The running app, or why it could not start. Nothing is left open on a failure.
  */
-export async function startApp(environment: Environment, version: string, log: Log): Promise<Result<RunningApp, StartFailure>> {
+export async function startApp(environment: Environment, version: string, log: Log, push?: typeof fetch): Promise<Result<RunningApp, StartFailure>> {
 	const database = openDatabase(environment.database);
 
 	try {
@@ -138,15 +143,47 @@ export async function startApp(environment: Environment, version: string, log: L
 		const unitOfWork = createUnitOfWork(database);
 		const hub = createGroupHub();
 
-		const groups = createGroups({ database, ids: randomIdentifiers, clock: systemClock, unitOfWork, onGroupChanged: hub.announce });
-
-		// A link leads to the first address the app is opened from.
+		// A link leads to the first address the app is opened from, and push services are told to find the server there.
 		const [origin] = environment.origins;
 
-		const courier =
-			environment.mail.found && origin !== undefined
-				? found(createResetCourier({ sender: createSmtpSender(environment.mail.value, systemClock), origin, log }))
-				: absent;
+		if (origin === undefined) {
+			throw new Error("The app is opened from no address.");
+		}
+
+		// The accounts are assembled last: what is put together before them reaches them through this once they are. Until
+		// then nobody is told anything and no session is good, which is true of a server that takes no requests yet.
+		const late: { tell: (activity: GroupActivity) => void; isSessionLive: (sessionId: SessionId) => boolean } = {
+			tell() {},
+			isSessionLive() {
+				return false;
+			},
+		};
+
+		const notifications = createNotifications({
+			database,
+			clock: systemClock,
+			unitOfWork,
+			subject: origin,
+			isSessionLive(sessionId) {
+				return late.isSessionLive(sessionId);
+			},
+			...(push ? { post: push } : {}),
+		});
+
+		const groups = createGroups({
+			database,
+			ids: randomIdentifiers,
+			clock: systemClock,
+			unitOfWork,
+			onGroupChanged: hub.announce,
+			onActivity(activity) {
+				late.tell(activity);
+			},
+		});
+
+		const courier = environment.mail.found
+			? found(createResetCourier({ sender: createSmtpSender(environment.mail.value, systemClock), origin, log }))
+			: absent;
 
 		const accounts = await createAccounts({
 			database,
@@ -157,8 +194,12 @@ export async function startApp(environment: Environment, version: string, log: L
 			courier,
 			onAccountDeleted(accountId) {
 				groups.forgetAccount(accountId);
+				notifications.forgetAccount(accountId);
 			},
 		});
+
+		late.tell = createNotifier({ accounts, notifications, log });
+		late.isSessionLive = (sessionId) => accounts.isSessionLive(sessionId);
 
 		accounts.purgeExpired();
 
@@ -178,6 +219,7 @@ export async function startApp(environment: Environment, version: string, log: L
 		const api = createApi({
 			runners: indexRunners({
 				...createAccountsRunners(accounts),
+				...createNotificationsRunners(notifications),
 				...createGroupsRunners(groups, {
 					aliasOf(accountId) {
 						return accounts.paymentAliasOf(accountId);

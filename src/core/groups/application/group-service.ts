@@ -1,8 +1,9 @@
 import type { Clock, UnitOfWork } from "#core/shared/application/ports";
 import type { AccountId, ExpenseId, GroupId, IdentifierSource, MemberId, OperationId, PaymentId } from "#core/shared/domain/identifiers";
-import { absent, found } from "#core/shared/domain/lookup";
+import { absent, found, type Lookup } from "#core/shared/domain/lookup";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 
+import { expenseAdded, type GroupActivity, paymentAdded, type Telling } from "../domain/activity";
 import { type Balance, balancesOf, settle, type Transfer } from "../domain/balances";
 import { type ExpenseDraft, type ExpenseFailure, partsOf, toExpenseDetails } from "../domain/expense";
 import {
@@ -35,6 +36,11 @@ export interface GroupServiceParts {
 	 * Told a group changed, was deleted, or gained or lost someone who can open it, once the change is written.
 	 */
 	readonly onGroupChanged: (groupId: GroupId) => void;
+	/**
+	 * Told what a member wrote down that others would want to hear about, once it is written. Writing it down again with
+	 * the same operation tells nobody twice.
+	 */
+	readonly onActivity: (activity: GroupActivity) => void;
 }
 
 /**
@@ -147,6 +153,7 @@ export interface GroupService {
 		operationId: OperationId,
 		groupId: GroupId,
 		draft: ExpenseDraft,
+		telling: Telling,
 	): Result<GroupView, GroupNotFound | ExpenseFailure | RepeatTooFarBack>;
 	updateExpense(
 		actor: AccountId,
@@ -160,6 +167,7 @@ export interface GroupService {
 		operationId: OperationId,
 		groupId: GroupId,
 		draft: PaymentDraft,
+		telling: Telling,
 	): Result<GroupView, GroupNotFound | { readonly kind: "unknown-member" } | { readonly kind: "same-member" }>;
 	deletePayment(actor: AccountId, groupId: GroupId, paymentId: PaymentId): Result<GroupView, GroupNotFound>;
 	/**
@@ -277,7 +285,7 @@ function viewOf(ledger: Ledger, me: MemberId): GroupView {
  * @returns The service.
  */
 export function createGroupService(parts: GroupServiceParts): GroupService {
-	const { ledgers, operations, invites, ids, clock, unitOfWork, onGroupChanged } = parts;
+	const { ledgers, operations, invites, ids, clock, unitOfWork, onGroupChanged, onActivity } = parts;
 
 	/**
 	 * Open a group for an account that is a member of it.
@@ -349,21 +357,35 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 	 * @param actor - The account.
 	 * @param operationId - Names this attempt.
 	 * @param groupId - The group.
-	 * @param create - Decides from the group's records and writes.
+	 * @param create - Decides from the group's records and writes; it answers with what to tell the others, if anything.
 	 * @returns The group after the change, or the failure.
 	 */
 	function createOnce<Failure>(
 		actor: AccountId,
 		operationId: OperationId,
 		groupId: GroupId,
-		create: (ledger: Ledger, me: Member) => Result<void, Failure>,
+		create: (ledger: Ledger, me: Member) => Result<Lookup<GroupActivity>, Failure>,
 	): Result<GroupView, Failure | GroupNotFound> {
-		return unitOfWork.run(function apply() {
+		const written: GroupActivity[] = [];
+
+		const created = unitOfWork.run(function apply() {
 			if (operations.find(actor, operationId).found) {
 				return service.get(actor, groupId);
 			}
 
-			const changed = change(actor, groupId, create);
+			const changed = change(actor, groupId, function decide(ledger, me): Result<void, Failure> {
+				const outcome = create(ledger, me);
+
+				if (!outcome.ok) {
+					return outcome;
+				}
+
+				if (outcome.value.found) {
+					written.push(outcome.value.value);
+				}
+
+				return succeed(undefined);
+			});
 
 			if (changed.ok) {
 				operations.record(actor, operationId, groupId);
@@ -371,6 +393,15 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 
 			return changed;
 		});
+
+		// Only what was written is told, and only once it is: a failure or a repeated operation tells nobody.
+		if (created.ok) {
+			for (const activity of written) {
+				onActivity(activity);
+			}
+		}
+
+		return created;
 	}
 
 	/**
@@ -613,14 +644,14 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 		},
 
 		addMember(actor, operationId, groupId, name) {
-			return createOnce(actor, operationId, groupId, function add(ledger): Result<void, GroupFull> {
+			return createOnce(actor, operationId, groupId, function add(ledger): Result<Lookup<GroupActivity>, GroupFull> {
 				if (ledger.members.length >= maxMembers) {
 					return fail({ kind: "group-full", maximum: maxMembers });
 				}
 
 				ledgers.insertMember(groupId, { id: ids.next<MemberId>(), name, account: { found: false } });
 
-				return succeed(undefined);
+				return succeed(absent);
 			});
 		},
 
@@ -663,8 +694,11 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 			});
 		},
 
-		addExpense(actor, operationId, groupId, draft) {
-			return createOnce(actor, operationId, groupId, function add(ledger): Result<void, ExpenseFailure | RepeatTooFarBack> {
+		addExpense(actor, operationId, groupId, draft, telling) {
+			return createOnce(actor, operationId, groupId, function add(ledger, me): Result<
+				Lookup<GroupActivity>,
+				ExpenseFailure | RepeatTooFarBack
+			> {
 				const details = check(draft, ledger);
 
 				if (!details.ok) {
@@ -674,7 +708,7 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 				ledgers.insertExpense(groupId, { id: ids.next<ExpenseId>(), details: details.value, createdAt: clock() });
 				postDueNow(groupId);
 
-				return succeed(undefined);
+				return succeed(telling === "tell-others" ? found(expenseAdded(ledger, me, details.value)) : absent);
 			});
 		},
 
@@ -719,9 +753,9 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 			});
 		},
 
-		addPayment(actor, operationId, groupId, draft) {
-			return createOnce(actor, operationId, groupId, function add(ledger): Result<
-				void,
+		addPayment(actor, operationId, groupId, draft, telling) {
+			return createOnce(actor, operationId, groupId, function add(ledger, me): Result<
+				Lookup<GroupActivity>,
 				{ readonly kind: "unknown-member" } | { readonly kind: "same-member" }
 			> {
 				const details = toPaymentDetails(draft, memberIds(ledger));
@@ -732,7 +766,7 @@ export function createGroupService(parts: GroupServiceParts): GroupService {
 
 				ledgers.insertPayment(groupId, { id: ids.next<PaymentId>(), details: details.value, createdAt: clock() });
 
-				return succeed(undefined);
+				return succeed(telling === "tell-others" ? found(paymentAdded(ledger, me, details.value)) : absent);
 			});
 		},
 

@@ -6,6 +6,7 @@ import { Button } from "../components/button";
 import { Icon } from "../components/icon";
 import { useUpdateReady } from "../lib/device-app";
 import { useTranslation } from "../lib/i18n";
+import { claimNotifications } from "../lib/notifications";
 import { usePageTitle } from "../lib/page";
 import { Link, usePath } from "../lib/router";
 
@@ -32,6 +33,11 @@ export function Shell({ account, children }: { readonly account: AccountDto; rea
 	const path = usePath();
 	const main = useRef<HTMLElement>(null);
 	const shownPath = useRef(path);
+
+	// The shell is put up anew for whoever signs in, so this runs once per person using the device.
+	useEffect(function claim() {
+		void claimNotifications();
+	}, []);
 
 	useEffect(
 		function focusNewScreen() {

@@ -37,10 +37,18 @@ export function installWayOf(facts: InstallFacts): InstallWay {
 		return "prompt";
 	}
 
-	// An iPad says it is a Mac; only a real one has no touch screen.
-	const appleTouch = /iPad|iPhone|iPod/u.test(facts.userAgent) || (facts.userAgent.includes("Macintosh") && facts.maxTouchPoints > 1);
+	return isAppleTouch(facts.userAgent, facts.maxTouchPoints) ? "ios" : "menu";
+}
 
-	return appleTouch ? "ios" : "menu";
+/**
+ * Whether a device is an iPhone or an iPad. An iPad says it is a Mac; only a real one has no touch screen.
+ *
+ * @param userAgent - What the browser says it is.
+ * @param maxTouchPoints - How many fingers its screen follows.
+ * @returns Whether it is one.
+ */
+export function isAppleTouch(userAgent: string, maxTouchPoints: number): boolean {
+	return /iPad|iPhone|iPod/u.test(userAgent) || (userAgent.includes("Macintosh") && maxTouchPoints > 1);
 }
 
 /**
@@ -91,13 +99,22 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /**
+ * Whether the app is running from the home screen, in a window of its own.
+ *
+ * @returns Whether it is.
+ */
+export function isStandalone(): boolean {
+	return installedNow || matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone === true);
+}
+
+/**
  * How the app is installed on this device right now.
  *
  * @returns The way.
  */
 function currentInstallWay(): InstallWay {
 	return installWayOf({
-		standalone: installedNow || matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone === true),
+		standalone: isStandalone(),
 		promptReady: offer !== undefined,
 		userAgent: navigator.userAgent,
 		maxTouchPoints: navigator.maxTouchPoints,

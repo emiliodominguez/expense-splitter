@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { AccountDto } from "#contracts/accounts";
 import { limits } from "#contracts/limits";
@@ -15,6 +15,7 @@ import { shrinkPicture } from "../lib/avatar";
 import { forgetAccount } from "../lib/device";
 import { install, useInstallWay } from "../lib/device-app";
 import { useTranslation } from "../lib/i18n";
+import { type NotifyState, readNotifyState, turnOffNotifications, turnOnNotifications } from "../lib/notifications";
 import { usePageTitle } from "../lib/page";
 import { navigate } from "../lib/router";
 import { useSession } from "../lib/session";
@@ -273,6 +274,81 @@ function Install(): ReactNode {
 }
 
 /**
+ * Be told on this device about what happens in one's groups, or stop being told.
+ *
+ * @returns The section.
+ */
+function Notifications(): ReactNode {
+	const { t } = useTranslation();
+	const [state, setState] = useState<NotifyState | "failed">();
+	const [busy, setBusy] = useState(false);
+
+	useEffect(function read() {
+		let current = true;
+
+		void readNotifyState().then(function show(now) {
+			if (current) {
+				setState(now);
+			}
+		});
+
+		return function stop() {
+			current = false;
+		};
+	}, []);
+
+	/**
+	 * Turn notifications on or off and show where the device stands afterwards.
+	 *
+	 * @param change - Does the turning.
+	 */
+	function turn(change: () => Promise<NotifyState | "failed">): void {
+		setBusy(true);
+
+		void change().then(function show(after) {
+			setState(after);
+			setBusy(false);
+		});
+	}
+
+	return (
+		<section className={styles["section"]}>
+			<h2 className={styles["section-title"]}>{t("notifications.title")}</h2>
+			<p className={styles["note"]}>{t(state === "on" ? "notifications.enabled" : "notifications.body")}</p>
+			{state === "ios" ? <p className={styles["hint"]}>{t("notifications.ios")}</p> : undefined}
+			{state === "unsupported" ? <p className={styles["hint"]}>{t("notifications.unsupported")}</p> : undefined}
+			{state === "denied" ? <p className={styles["hint"]}>{t("notifications.denied")}</p> : undefined}
+			{state === "failed" ? <Problem>{t("notifications.failed")}</Problem> : undefined}
+			{state === "off" || state === "failed" ? (
+				<div className={styles["actions"]}>
+					<Button
+						kind="primary"
+						busy={busy}
+						onPress={function turnOn() {
+							turn(turnOnNotifications);
+						}}
+					>
+						{t("notifications.on")}
+					</Button>
+				</div>
+			) : undefined}
+			{state === "on" ? (
+				<div className={styles["actions"]}>
+					<Button
+						busy={busy}
+						onPress={function turnOff() {
+							turn(turnOffNotifications);
+						}}
+					>
+						{t("notifications.off")}
+					</Button>
+				</div>
+			) : undefined}
+		</section>
+	);
+}
+
+/**
  * One's account: profile, password, signing out and deleting it.
  *
  * @param props - Component props.
@@ -312,6 +388,7 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 			<Profile account={account} />
 			<PasswordChange />
 			<Install />
+			<Notifications />
 			<section className={styles["section"]}>
 				<h2 className={styles["section-title"]}>{t("account.session")}</h2>
 				{task.trouble && !deleting ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
@@ -319,7 +396,10 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 					<Button
 						busy={task.busy && !deleting}
 						onPress={function signOut() {
-							task.run(function ask() {
+							task.run(async function ask() {
+								// Whoever uses this device next is not told what this account's groups are up to.
+								await turnOffNotifications();
+
 								return call("accounts/sign-out", {});
 							}, leave);
 						}}

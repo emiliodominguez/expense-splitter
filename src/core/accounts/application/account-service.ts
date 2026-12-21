@@ -1,6 +1,6 @@
 import type { Clock, UnitOfWork } from "#core/shared/application/ports";
 import type { AccountId, IdentifierSource, SessionId } from "#core/shared/domain/identifiers";
-import { absent, type Lookup } from "#core/shared/domain/lookup";
+import { absent, found, type Lookup } from "#core/shared/domain/lookup";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 
 import type { Account, AccountLocale, ProfileChange } from "../domain/account";
@@ -90,6 +90,10 @@ export interface AccountService {
 	authenticate(token: SessionToken): Result<Authenticated, { readonly kind: "not-signed-in" }>;
 	signOut(sessionId: SessionId): void;
 	/**
+	 * Whether a session is still one its device is signed in with: it was not ended and has not run out.
+	 */
+	isSessionLive(sessionId: SessionId): boolean;
+	/**
 	 * Forget the sessions that have ended and the reset links that stopped working, so what nobody presents again does
 	 * not pile up.
 	 */
@@ -108,6 +112,10 @@ export interface AccountService {
 	 * Where an account wants to be paid, for the people who share a group with it.
 	 */
 	paymentAliasOf(accountId: AccountId): Lookup<PaymentAlias>;
+	/**
+	 * The language an account reads, for what is written to it while it is not looking.
+	 */
+	localeOf(accountId: AccountId): Lookup<AccountLocale>;
 	/**
 	 * Wear a picture, in place of the one worn before.
 	 */
@@ -257,6 +265,12 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 			sessions.delete(sessionId);
 		},
 
+		isSessionLive(sessionId) {
+			const session = sessions.findById(sessionId);
+
+			return session.found && checkSession(session.value, clock()).kind !== "expired";
+		},
+
 		purgeExpired() {
 			const now = clock();
 
@@ -355,6 +369,12 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 			const stored = accounts.findById(accountId);
 
 			return stored.found ? stored.value.account.paymentAlias : absent;
+		},
+
+		localeOf(accountId) {
+			const stored = accounts.findById(accountId);
+
+			return stored.found ? found(stored.value.account.locale) : absent;
 		},
 
 		async changePassword(who, current, next) {

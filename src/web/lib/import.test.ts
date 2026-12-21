@@ -236,6 +236,7 @@ describe("the calls that bring a file into a group", () => {
 						note: null,
 						repeats: null,
 					},
+					quiet: true,
 				},
 			},
 			{
@@ -244,6 +245,7 @@ describe("the calls that bring a file into a group", () => {
 					operationId: "operation-payment",
 					groupId: "group-1",
 					payment: { from: "m-beto", to: "m-ana", amount: "3000", day: "2026-01-06" },
+					quiet: true,
 				},
 			},
 		]);

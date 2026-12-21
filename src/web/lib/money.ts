@@ -1,4 +1,5 @@
 import { type Currency, currencyDecimals } from "#contracts/groups";
+import { formatAmount, toDecimal } from "#locales/money";
 import type { Locale } from "#locales/types";
 
 /**
@@ -54,37 +55,6 @@ export function parsePositiveAmount(text: string, decimals: number, locale: Loca
 }
 
 /**
- * Whether text is a number the way a formatter reads one exactly.
- *
- * @param text - Digits, with an optional sign and decimals.
- * @returns True when it is.
- */
-function isDecimal(text: string): text is `${number}` {
-	return /^-?\d+(?:\.\d+)?$/u.test(text);
-}
-
-/**
- * Write minor units as a decimal number in digits: "-123450" with two decimals is "-1234.50". Digits only, so nothing is
- * rounded.
- *
- * @param minorUnits - The amount, in digits, possibly negative.
- * @param decimals - How many decimals the currency writes.
- * @returns The decimal number.
- */
-export function toDecimal(minorUnits: string, decimals: number): `${number}` {
-	const negative = minorUnits.startsWith("-");
-	const digits = (negative ? minorUnits.slice(1) : minorUnits).padStart(decimals + 1, "0");
-	const whole = digits.slice(0, digits.length - decimals);
-	const text = `${negative ? "-" : ""}${whole}${decimals > 0 ? `.${digits.slice(-decimals)}` : ""}`;
-
-	if (!isDecimal(text)) {
-		throw new TypeError("An amount is not written in digits.");
-	}
-
-	return text;
-}
-
-/**
  * Show an amount the way the reader's language writes money.
  *
  * @param minorUnits - The amount, in digits, possibly negative.
@@ -93,15 +63,7 @@ export function toDecimal(minorUnits: string, decimals: number): `${number}` {
  * @returns The amount, such as "$ 1.234,50".
  */
 export function formatMoney(minorUnits: string, currency: Currency, locale: Locale): string {
-	const decimals = currencyDecimals[currency];
-
-	return new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency,
-		currencyDisplay: "narrowSymbol",
-		minimumFractionDigits: decimals,
-		maximumFractionDigits: decimals,
-	}).format(toDecimal(minorUnits, decimals));
+	return formatAmount(minorUnits, currency, currencyDecimals[currency], locale);
 }
 
 /**
@@ -139,3 +101,5 @@ export function standing(minorUnits: string): "owed" | "owes" | "even" {
 
 	return minorUnits.startsWith("-") ? "owes" : "owed";
 }
+
+export { toDecimal } from "#locales/money";

@@ -53,6 +53,7 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 	"errors.wrong-password": 403,
 	"errors.reset-unavailable": 503,
 	"errors.invalid-reset": 410,
+	"errors.invalid-subscription": 422,
 	"errors.invalid-group-name": 422,
 	"errors.invalid-description": 422,
 	"errors.invalid-note": 422,

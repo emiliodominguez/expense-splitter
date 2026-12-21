@@ -1,3 +1,4 @@
+import { noticeFrom, noticeIcon } from "./notice";
 import { addressesIn, cacheNameOf, cachePrefix, isStylesheet, type Plan, planFor, shellAddress } from "./plan";
 
 // Inside a service worker `self` is the worker's own scope. Declared here, in a module, it shadows the general one.
@@ -94,6 +95,51 @@ async function answer(request: Request, plan: Exclude<Plan, { readonly kind: "ne
 
 	return response;
 }
+
+/**
+ * Take the person to a place in the app: in a window that is already open when there is one, in a new one otherwise.
+ *
+ * @param path - Where to go.
+ */
+async function openAt(path: string): Promise<void> {
+	const [open] = await self.clients.matchAll({ type: "window" });
+
+	if (open) {
+		try {
+			await open.focus();
+			await open.navigate(path);
+
+			return;
+		} catch {
+			// A window that will not be led there is left alone, and a new one opens.
+		}
+	}
+
+	await self.clients.openWindow(path);
+}
+
+self.addEventListener("push", function onPush(event) {
+	const notice = noticeFrom(event.data?.text());
+
+	if (notice) {
+		event.waitUntil(
+			self.registration.showNotification(notice.title, {
+				body: notice.body,
+				tag: notice.tag,
+				icon: noticeIcon,
+				badge: noticeIcon,
+				data: notice.path,
+			}),
+		);
+	}
+});
+
+self.addEventListener("notificationclick", function onPress(event) {
+	const path: unknown = event.notification.data;
+
+	event.notification.close();
+	event.waitUntil(openAt(typeof path === "string" ? path : shellAddress));
+});
 
 self.addEventListener("install", function onInstall(event) {
 	// A new version takes over as soon as it is whole, instead of waiting for every open page to close.

@@ -20,6 +20,7 @@ import {
 	type PaymentDraft,
 	sharesOf,
 	type Split,
+	type Telling,
 	toAmount,
 	toCalendarDay,
 	toDescription,
@@ -573,6 +574,16 @@ function readPayment(input: PaymentInput): Result<PaymentDraft, Failure> {
 }
 
 /**
+ * Whether the others hear about an entry, from what its request says.
+ *
+ * @param quiet - Present when the entry is brought in from somewhere else.
+ * @returns The telling.
+ */
+function tellingOf(quiet: true | undefined): Telling {
+	return quiet ? "quietly" : "tell-others";
+}
+
+/**
  * The group procedures: each reads its request into domain values, calls the service as the signed-in account and maps
  * every outcome to an answer of the contract.
  *
@@ -716,7 +727,15 @@ export function createGroupsRunners(groups: GroupService, facts: AccountFacts): 
 				return draft;
 			}
 
-			return groupAnswer(groups.addExpense(caller.account.id, asIdentifier(input.operationId), asIdentifier(input.groupId), draft.value));
+			return groupAnswer(
+				groups.addExpense(
+					caller.account.id,
+					asIdentifier(input.operationId),
+					asIdentifier(input.groupId),
+					draft.value,
+					tellingOf(input.quiet),
+				),
+			);
 		}),
 
 		"expenses/update": accountProcedure("expenses/update", function update(input, caller) {
@@ -740,7 +759,15 @@ export function createGroupsRunners(groups: GroupService, facts: AccountFacts): 
 				return draft;
 			}
 
-			return groupAnswer(groups.addPayment(caller.account.id, asIdentifier(input.operationId), asIdentifier(input.groupId), draft.value));
+			return groupAnswer(
+				groups.addPayment(
+					caller.account.id,
+					asIdentifier(input.operationId),
+					asIdentifier(input.groupId),
+					draft.value,
+					tellingOf(input.quiet),
+				),
+			);
 		}),
 
 		"payments/delete": accountProcedure("payments/delete", function remove(input, caller) {

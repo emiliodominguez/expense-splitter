@@ -121,6 +121,33 @@ describe("a session", () => {
 	});
 });
 
+describe("whether a session is still good", () => {
+	test("it is while its device is signed in, and not once it signs out, runs out or never was", async () => {
+		const signedIn = valueOf(await harness.accounts.signUp(signUpOf()));
+		const { sessionId } = valueOf(harness.accounts.authenticate(signedIn.token));
+
+		expect(harness.accounts.isSessionLive(sessionId)).toBe(true);
+		expect(harness.accounts.isSessionLive(asIdentifier("never-was"))).toBe(false);
+
+		harness.advance(sessionLifetimeMs - 1);
+
+		expect(harness.accounts.isSessionLive(sessionId)).toBe(true);
+
+		harness.advance(1);
+
+		expect(harness.accounts.isSessionLive(sessionId)).toBe(false);
+	});
+
+	test("it is not once its device signed out", async () => {
+		const signedIn = valueOf(await harness.accounts.signUp(signUpOf()));
+		const { sessionId } = valueOf(harness.accounts.authenticate(signedIn.token));
+
+		harness.accounts.signOut(sessionId);
+
+		expect(harness.accounts.isSessionLive(sessionId)).toBe(false);
+	});
+});
+
 describe("changing the profile", () => {
 	test("changes the name and language, and nothing else", async () => {
 		const { account } = valueOf(await harness.accounts.signUp(signUpOf()));

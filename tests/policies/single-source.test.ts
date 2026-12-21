@@ -42,8 +42,10 @@ import {
 	splitKinds,
 	wholeBasisPoints,
 } from "#core/groups/index";
+import { devicePublicKeyBytes, deviceSecretBytes, notificationsMigrations } from "#core/notifications/index";
 import { catalogMessages } from "#locales/translator";
 import { locales } from "#locales/types";
+import { publicKeyBytes, secretBytes } from "#platform/push/web-push";
 
 import { failureStatus, maxBodyBytes } from "../../src/server/api/router";
 import { readEnvironment } from "../../src/server/environment";
@@ -228,6 +230,20 @@ describe("the kinds of picture an account wears", () => {
 
 	test("fit, at their heaviest and written as text, in the body a request may carry", () => {
 		expect(Math.ceil(avatarMaxBytes / 3) * 4).toBeLessThan(maxBodyBytes - 1024);
+	});
+});
+
+describe("the keys of a device to notify", () => {
+	test("are of the sizes the sender seals a message for", () => {
+		expect(devicePublicKeyBytes).toBe(publicKeyBytes);
+		expect(deviceSecretBytes).toBe(secretBytes);
+	});
+
+	test("are checked for the same sizes where they are stored", () => {
+		const sql = notificationsMigrations.map((migration) => migration.sql).join("\n");
+
+		expect(sql).toContain(`length(public_key) = ${devicePublicKeyBytes}`);
+		expect(sql).toContain(`length(secret) = ${deviceSecretBytes}`);
 	});
 });
 

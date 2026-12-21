@@ -323,6 +323,11 @@ const nothing = z.strictObject({});
  * The procedures of groups and what their members record. All of them need a signed-in device, and answer only about
  * groups its account is a member of.
  */
+/**
+ * Said when an entry is brought in from somewhere else, many at a time: the others in the group are not notified of it.
+ */
+const quiet = z.literal(true).optional();
+
 export const groupsProcedures = {
 	"groups/list": { access: "account", input: nothing, output: z.strictObject({ groups: z.array(groupSummarySchema) }) },
 	"groups/create": {
@@ -356,7 +361,7 @@ export const groupsProcedures = {
 	"members/remove": { access: "account", input: z.strictObject({ groupId: identifier, memberId: identifier }), output: groupSchema },
 	"expenses/add": {
 		access: "account",
-		input: z.strictObject({ operationId, groupId: identifier, expense: expenseInputSchema }),
+		input: z.strictObject({ operationId, groupId: identifier, expense: expenseInputSchema, quiet }),
 		output: groupSchema,
 	},
 	"expenses/update": {
@@ -367,7 +372,7 @@ export const groupsProcedures = {
 	"expenses/delete": { access: "account", input: z.strictObject({ groupId: identifier, expenseId: identifier }), output: groupSchema },
 	"payments/add": {
 		access: "account",
-		input: z.strictObject({ operationId, groupId: identifier, payment: paymentInputSchema }),
+		input: z.strictObject({ operationId, groupId: identifier, payment: paymentInputSchema, quiet }),
 		output: groupSchema,
 	},
 	"payments/delete": { access: "account", input: z.strictObject({ groupId: identifier, paymentId: identifier }), output: groupSchema },

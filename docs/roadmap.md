@@ -69,4 +69,9 @@ Done:
   see it beside the name. Each picture is fetched from `/api/avatars/<key>` by signed-in devices; a new picture gets a new
   key, so a device keeps what it fetched. With no picture, or with no signal, a person's initials stand in.
 
-Still to do: passkeys and notifications.
+- Notifications: a device that turns them on is told when someone else adds an expense to one of its groups, or writes
+  down a payment it is part of, in its reader's language; pressing the notice opens the group. A device hears only while
+  it stays signed in, an account is told on at most ten devices, and what a Splitwise import brings in tells nobody. On
+  an iPhone the app has to be on the home screen first.
+
+Still to do: passkeys.

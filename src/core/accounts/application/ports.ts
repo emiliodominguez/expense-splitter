@@ -41,6 +41,7 @@ export interface AccountStore {
 export interface SessionStore {
 	insert(session: Session, tokenHash: SessionTokenHash): void;
 	findByTokenHash(tokenHash: SessionTokenHash): Lookup<Session>;
+	findById(id: SessionId): Lookup<Session>;
 	extend(id: SessionId, expiresAt: Date): void;
 	delete(id: SessionId): void;
 	/**

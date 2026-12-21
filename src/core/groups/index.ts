@@ -6,10 +6,12 @@ import type { GroupId, IdentifierSource } from "#core/shared/domain/identifiers"
 import { opaqueText } from "#core/shared/domain/opaque";
 
 import { createGroupService, type GroupService } from "./application/group-service";
+import type { GroupActivity } from "./domain/activity";
 import type { InviteToken } from "./domain/ledger";
 import { createSqliteLedgers, createSqliteOperations } from "./infrastructure/sqlite-ledgers";
 
 export type { GroupService, GroupView, Invitation, JoinAs, NewGroup } from "./application/group-service";
+export type { GroupActivity, Telling } from "./domain/activity";
 export type { Balance, Transfer } from "./domain/balances";
 export {
 	type ExpenseDraft,
@@ -54,6 +56,10 @@ export interface GroupsParts {
 	readonly clock: Clock;
 	readonly unitOfWork: UnitOfWork;
 	readonly onGroupChanged: (groupId: GroupId) => void;
+	/**
+	 * Told what a member wrote down that others would want to hear about, once it is written.
+	 */
+	readonly onActivity: (activity: GroupActivity) => void;
 }
 
 // 128 random bits: nobody finds a group's invitation by guessing.
@@ -78,5 +84,6 @@ export function createGroups(parts: GroupsParts): GroupService {
 		clock: parts.clock,
 		unitOfWork: parts.unitOfWork,
 		onGroupChanged: parts.onGroupChanged,
+		onActivity: parts.onActivity,
 	});
 }
