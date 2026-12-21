@@ -19,6 +19,7 @@ export function createSqliteSessions(database: DatabaseSync, clock: Clock): Sess
 	const byTokenHash = database.prepare("SELECT id, account_id, expires_at FROM sessions WHERE token_hash = ?");
 	const extend = database.prepare("UPDATE sessions SET expires_at = ? WHERE id = ?");
 	const remove = database.prepare("DELETE FROM sessions WHERE id = ?");
+	const removeAll = database.prepare("DELETE FROM sessions WHERE account_id = ?");
 	const removeOthers = database.prepare("DELETE FROM sessions WHERE account_id = ? AND id <> ?");
 	const removeExpired = database.prepare("DELETE FROM sessions WHERE expires_at <= ?");
 
@@ -47,6 +48,10 @@ export function createSqliteSessions(database: DatabaseSync, clock: Clock): Sess
 
 		delete(id) {
 			remove.run(id);
+		},
+
+		deleteAll(accountId) {
+			removeAll.run(accountId);
 		},
 
 		deleteOthers(accountId, keep) {

@@ -3,6 +3,7 @@ import type { Catalog } from "../translation";
 export const ptBR: Catalog = {
 	app: {
 		name: "Amigastos",
+		"page-title": "{title} · Amigastos",
 	},
 	home: {
 		title: "Divida qualquer coisa com qualquer pessoa",
@@ -37,6 +38,7 @@ export const ptBR: Catalog = {
 		email: "E-mail",
 		password: "Senha",
 		"password-hint": "Pelo menos {minimum} caracteres. Algumas palavras funcionam bem.",
+		forgot: "Esqueceu sua senha?",
 	},
 	account: {
 		"payment-alias": "Onde pagar você",
@@ -272,6 +274,56 @@ export const ptBR: Catalog = {
 		expense: "Despesa",
 		payment: "Pagamento",
 	},
+	reset: {
+		"ask-title": "Recupere sua senha",
+		"ask-body": "Escreva o e-mail da sua conta e enviamos um link para escolher uma senha nova.",
+		send: "Enviar o link",
+		sent: "Se esse e-mail tem uma conta, o link está a caminho. Confira também a caixa de spam.",
+		title: "Escolha uma senha nova",
+		save: "Salvar e entrar",
+		back: "Voltar para entrar",
+	},
+	mail: {
+		reset: {
+			subject: "Escolha uma senha nova",
+			greeting: "Olá, {name}:",
+			body: "Alguém pediu uma senha nova para a sua conta do Amigastos. Abra este link para escolher:",
+			expires: "O link funciona uma única vez, por {minutes} minutos.",
+			ignore: "Se não foi você, ignore esta mensagem: sua senha continua como está.",
+		},
+	},
+	update: {
+		ready: "Há uma versão nova do Amigastos.",
+		reload: "Recarregar",
+	},
+	install: {
+		title: "Instale o app",
+		body: "Abra o Amigastos pela tela inicial, em tela cheia, e continue lançando gastos sem sinal.",
+		action: "Instalar",
+		ios: "No iPhone ou iPad, abra esta página no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.",
+		other: "O menu do seu navegador tem uma opção para instalar este app ou adicioná-lo à tela inicial.",
+		done: "O Amigastos está instalado neste dispositivo.",
+	},
+	import: {
+		title: "Trazer gastos do Splitwise",
+		body: "No Splitwise, pela web, abra o grupo, escolha Exportar como planilha e selecione esse arquivo aqui.",
+		pick: "Escolher o arquivo",
+		"not-an-export": "Isto não é a exportação de um grupo do Splitwise.",
+		found: "Este arquivo tem {expenses} gastos e {payments} pagamentos para trazer.",
+		people: "Quem é quem",
+		person: "{name} é",
+		"new-person": "Uma pessoa nova",
+		"same-member": "Duas pessoas do arquivo não podem ser o mesmo integrante.",
+		skipped: "{count} linha fica de fora:|{count} linhas ficam de fora:",
+		reason: {
+			"other-currency": "{count} em uma moeda que não é {currency}",
+			"several-payers": "{count} que mais de uma pessoa pagou",
+			unreadable: "{count} que não deu para ler",
+		},
+		start: "Trazer",
+		progress: "{done} de {total} enviados",
+		done: "Pronto. Já há {count} lançamento no grupo.|Pronto. Já há {count} lançamentos no grupo.",
+	},
 	errors: {
 		"repeat-too-far-back": "Uma despesa que repete não pode começar tão atrás que já vença {maximum} vezes. Coloque uma data mais recente.",
 		"invalid-note": "Uma nota tem até {maximum} caracteres.",
@@ -292,6 +344,8 @@ export const ptBR: Catalog = {
 		"email-taken": "Já existe uma conta com esse e-mail. Entre com ela.",
 		"invalid-credentials": "O e-mail ou a senha estão errados.",
 		"wrong-password": "Essa não é a sua senha atual.",
+		"reset-unavailable": "Este servidor não consegue enviar e-mail, então não pode recuperar senhas. Avise quem o administra.",
+		"invalid-reset": "Este link não funciona mais. Peça um novo.",
 		"invalid-group-name": "Dê ao grupo um nome de até {maximum} caracteres.",
 		"invalid-description": "Diga para que foi, em até {maximum} caracteres.",
 		"invalid-amount": "Digite um valor maior que zero.",

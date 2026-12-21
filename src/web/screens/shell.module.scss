@@ -2,7 +2,7 @@
 
 .shell {
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-rows: auto auto minmax(0, 1fr);
 	min-height: var(--viewport-height);
 }
 
@@ -55,6 +55,23 @@
 
 .account-name {
 	@include api.truncate;
+}
+
+// Said when a newer version took over while this page was open.
+.update {
+	@include api.caption;
+
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	width: 100%;
+	max-width: var(--measure-wide);
+	margin-inline: auto;
+	padding: var(--space-3) var(--space-4);
+	color: var(--color-text);
+	background-color: var(--color-fill);
 }
 
 .main {

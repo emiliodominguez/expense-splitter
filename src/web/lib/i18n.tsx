@@ -40,7 +40,6 @@ export function TranslationProvider({ children }: { readonly children: ReactNode
 	useEffect(
 		function describePage() {
 			document.documentElement.lang = translation.locale;
-			document.title = translation.t("app.name");
 		},
 		[translation],
 	);

@@ -8,8 +8,9 @@ import type { DisplayName } from "../domain/display-name";
 import type { EmailAddress } from "../domain/email-address";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
 import type { PaymentAlias } from "../domain/payment-alias";
+import { isResetLive, mayMailAgain, resetRequestedAt, type ResetToken } from "../domain/reset";
 import { checkSession, sessionExpiry, type SessionToken } from "../domain/session";
-import type { AccountStore, PasswordHasher, SessionStore, SessionTokens } from "./ports";
+import type { AccountStore, PasswordHasher, ResetCourier, ResetStore, ResetTokens, SessionStore, SessionTokens } from "./ports";
 
 /**
  * What the account service is assembled from.
@@ -17,8 +18,14 @@ import type { AccountStore, PasswordHasher, SessionStore, SessionTokens } from "
 export interface AccountServiceParts {
 	readonly accounts: AccountStore;
 	readonly sessions: SessionStore;
+	readonly resets: ResetStore;
 	readonly hasher: PasswordHasher;
 	readonly tokens: SessionTokens;
+	readonly resetTokens: ResetTokens;
+	/**
+	 * How reset links reach their mailbox, when the server can send mail. Without it nobody can ask for one.
+	 */
+	readonly courier: Lookup<ResetCourier>;
 	readonly ids: IdentifierSource;
 	readonly clock: Clock;
 	readonly unitOfWork: UnitOfWork;
@@ -70,9 +77,19 @@ export interface AccountService {
 	authenticate(token: SessionToken): Result<Authenticated, { readonly kind: "not-signed-in" }>;
 	signOut(sessionId: SessionId): void;
 	/**
-	 * Forget the sessions that have ended, so the ones no device presents again do not pile up.
+	 * Forget the sessions that have ended and the reset links that stopped working, so what nobody presents again does
+	 * not pile up.
 	 */
-	purgeExpiredSessions(): void;
+	purgeExpired(): void;
+	/**
+	 * Mail a link to choose a new password to an address, if it has an account. The answer never says whether it does.
+	 */
+	requestPasswordReset(email: EmailAddress): Result<void, { readonly kind: "reset-unavailable" }>;
+	/**
+	 * Choose a new password with a mailed link. The link works once; every device signed in with the old password is
+	 * signed out, and the one that followed the link is signed in.
+	 */
+	resetPassword(token: ResetToken, next: NewPassword): Promise<Result<SignedIn, { readonly kind: "invalid-reset" }>>;
 	updateProfile(accountId: AccountId, change: ProfileChange): Result<Account, { readonly kind: "not-signed-in" }>;
 	/**
 	 * Where an account wants to be paid, for the people who share a group with it.
@@ -96,7 +113,7 @@ export interface AccountService {
  * @returns The service.
  */
 export function createAccountService(parts: AccountServiceParts): AccountService {
-	const { accounts, sessions, hasher, tokens, ids, clock, unitOfWork, decoyHash, onAccountDeleted } = parts;
+	const { accounts, sessions, resets, hasher, tokens, resetTokens, courier, ids, clock, unitOfWork, decoyHash, onAccountDeleted } = parts;
 
 	/**
 	 * Start a session for an account and hand out its token.
@@ -172,8 +189,70 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 			sessions.delete(sessionId);
 		},
 
-		purgeExpiredSessions() {
-			sessions.deleteExpired(clock());
+		purgeExpired() {
+			const now = clock();
+
+			sessions.deleteExpired(now);
+			resets.deleteExpired(now);
+		},
+
+		requestPasswordReset(email) {
+			if (!courier.found) {
+				return fail({ kind: "reset-unavailable" });
+			}
+
+			const stored = accounts.findByEmail(email);
+
+			if (!stored.found) {
+				return succeed(undefined);
+			}
+
+			const { account } = stored.value;
+			const now = clock();
+			const last = resets.findByAccount(account.id);
+
+			if (last.found && !mayMailAgain(last.value, now)) {
+				return succeed(undefined);
+			}
+
+			const token = resetTokens.mint();
+
+			resets.replace(resetRequestedAt(account.id, now), resetTokens.hash(token));
+			courier.value.deliver(account, token);
+
+			return succeed(undefined);
+		},
+
+		async resetPassword(token, next) {
+			const tokenHash = resetTokens.hash(token);
+			const standing = resets.findByTokenHash(tokenHash);
+
+			// A guess costs the server next to nothing: only a real link gets the slow hash.
+			if (!standing.found || !isResetLive(standing.value, clock())) {
+				return fail({ kind: "invalid-reset" });
+			}
+
+			// The slow hash runs before the link is used up, so a link is never spent on a password that was not kept.
+			const passwordHash = await hasher.hash(next);
+
+			return unitOfWork.run(function replace() {
+				const reset = resets.take(tokenHash);
+
+				if (!reset.found || !isResetLive(reset.value, clock())) {
+					return fail({ kind: "invalid-reset" });
+				}
+
+				const stored = accounts.findById(reset.value.accountId);
+
+				if (!stored.found) {
+					return fail({ kind: "invalid-reset" });
+				}
+
+				accounts.updatePasswordHash(stored.value.account.id, passwordHash);
+				sessions.deleteAll(stored.value.account.id);
+
+				return succeed(openSession(stored.value.account));
+			});
 		},
 
 		updateProfile(accountId, change) {
@@ -209,6 +288,8 @@ export function createAccountService(parts: AccountServiceParts): AccountService
 			unitOfWork.run(function replace() {
 				accounts.updatePasswordHash(who.account.id, passwordHash);
 				sessions.deleteOthers(who.account.id, who.sessionId);
+				// A link mailed before the change would undo it.
+				resets.delete(who.account.id);
 			});
 
 			return succeed(undefined);

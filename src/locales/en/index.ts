@@ -1,6 +1,7 @@
 export const en = {
 	app: {
 		name: "Amigastos",
+		"page-title": "{title} · Amigastos",
 	},
 	home: {
 		title: "Split anything with anyone",
@@ -35,6 +36,7 @@ export const en = {
 		email: "Email",
 		password: "Password",
 		"password-hint": "At least {minimum} characters. A few words work well.",
+		forgot: "Forgot your password?",
 	},
 	account: {
 		"payment-alias": "Where to pay you",
@@ -271,6 +273,56 @@ export const en = {
 		expense: "Expense",
 		payment: "Payment",
 	},
+	reset: {
+		"ask-title": "Reset your password",
+		"ask-body": "Write the address of your account and we will mail you a link to choose a new password.",
+		send: "Send the link",
+		sent: "If that address has an account, a link is on its way. Check the spam folder too.",
+		title: "Choose a new password",
+		save: "Save and sign in",
+		back: "Back to sign in",
+	},
+	mail: {
+		reset: {
+			subject: "Choose a new password",
+			greeting: "Hi {name},",
+			body: "Someone asked for a new password for your Amigastos account. Open this link to choose one:",
+			expires: "The link works once, for {minutes} minutes.",
+			ignore: "If it was not you, ignore this message: your password stays as it is.",
+		},
+	},
+	update: {
+		ready: "A new version of Amigastos is ready.",
+		reload: "Reload",
+	},
+	install: {
+		title: "Install the app",
+		body: "Open Amigastos from your home screen, full screen, and keep adding expenses without signal.",
+		action: "Install",
+		ios: "On iPhone or iPad, open this page in Safari, tap Share and then Add to Home Screen.",
+		other: "Your browser's menu has an option to install this app or add it to the home screen.",
+		done: "Amigastos is installed on this device.",
+	},
+	import: {
+		title: "Bring expenses from Splitwise",
+		body: "In Splitwise on the web, open the group, choose Export as spreadsheet and pick that file here.",
+		pick: "Choose the file",
+		"not-an-export": "This is not a group export from Splitwise.",
+		found: "This file has {expenses} expenses and {payments} payments to bring in.",
+		people: "Who is who",
+		person: "{name} is",
+		"new-person": "A new person",
+		"same-member": "Two people from the file cannot be the same member.",
+		skipped: "{count} row is left out:|{count} rows are left out:",
+		reason: {
+			"other-currency": "{count} in a currency other than {currency}",
+			"several-payers": "{count} paid by more than one person",
+			unreadable: "{count} that could not be read",
+		},
+		start: "Bring them in",
+		progress: "{done} of {total} sent",
+		done: "Done. {count} entry is in the group now.|Done. {count} entries are in the group now.",
+	},
 	errors: {
 		"repeat-too-far-back": "An expense that comes back cannot start so far back that it is already due {maximum} times. Give it a later date.",
 		"invalid-note": "A note holds up to {maximum} characters.",
@@ -291,6 +343,8 @@ export const en = {
 		"email-taken": "There is already an account with that email. Sign in instead.",
 		"invalid-credentials": "The email or the password is wrong.",
 		"wrong-password": "That is not your current password.",
+		"reset-unavailable": "This server cannot send mail, so it cannot reset passwords. Ask whoever runs it.",
+		"invalid-reset": "This link does not work any more. Ask for a new one.",
 		"invalid-group-name": "Give the group a name of up to {maximum} characters.",
 		"invalid-description": "Say what it was for, in up to {maximum} characters.",
 		"invalid-amount": "Enter an amount greater than zero.",

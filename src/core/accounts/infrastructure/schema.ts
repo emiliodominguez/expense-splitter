@@ -35,4 +35,16 @@ export const accountsMigrations: readonly Migration[] = [
 			ALTER TABLE accounts ADD COLUMN payment_alias TEXT CHECK (payment_alias IS NULL OR length(payment_alias) > 0);
 		`,
 	},
+	{
+		// A standing request to choose a new password: one per account, found by the hash of the mailed token.
+		id: "0007-password-resets",
+		sql: `
+			CREATE TABLE password_resets (
+				account_id TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+				token_hash TEXT NOT NULL UNIQUE,
+				requested_at TEXT NOT NULL,
+				expires_at TEXT NOT NULL
+			) STRICT;
+		`,
+	},
 ];

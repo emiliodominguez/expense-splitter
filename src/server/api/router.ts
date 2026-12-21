@@ -50,6 +50,8 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 	"errors.email-taken": 409,
 	"errors.invalid-credentials": 401,
 	"errors.wrong-password": 403,
+	"errors.reset-unavailable": 503,
+	"errors.invalid-reset": 410,
 	"errors.invalid-group-name": 422,
 	"errors.invalid-description": 422,
 	"errors.invalid-note": 422,
@@ -75,7 +77,15 @@ export const failureStatus: Readonly<Record<FailureCode, number>> = {
 };
 
 // Procedures that check a password: the ones worth guessing at, so the ones a client may only try so often.
-const passwordProcedures = new Set(["accounts/sign-in", "accounts/sign-up", "accounts/change-password", "accounts/delete"]);
+const passwordProcedures = new Set([
+	"accounts/sign-in",
+	"accounts/sign-up",
+	"accounts/change-password",
+	"accounts/delete",
+	"accounts/request-reset",
+	"accounts/reset-password",
+]);
+
 const maxBodyBytes = 64 * 1024;
 
 /**

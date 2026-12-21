@@ -9,6 +9,7 @@ import {
 	type PasswordAttempt,
 	type PaymentAlias,
 	paymentAliasMaxLength,
+	type ResetToken,
 	type SignedIn,
 	toDisplayName,
 	toEmailAddress,
@@ -17,6 +18,7 @@ import {
 	toPaymentAlias,
 } from "#core/accounts/index";
 import { absent, found, type Lookup } from "#core/shared/domain/lookup";
+import { opaqueText } from "#core/shared/domain/opaque";
 import { assertNever, fail, type Result, succeed } from "#core/shared/domain/result";
 
 import { accountProcedure, type Answer, answer, publicProcedure, type Runners } from "./procedure";
@@ -45,7 +47,7 @@ function toDto(account: Account): AccountDto {
  * @param signedIn - The account and its new session token.
  * @returns The answer, starting the session.
  */
-function signedInAnswer(signedIn: SignedIn): Result<Answer<"accounts/sign-up" | "accounts/sign-in">, never> {
+function signedInAnswer(signedIn: SignedIn): Result<Answer<"accounts/sign-up" | "accounts/sign-in" | "accounts/reset-password">, never> {
 	return succeed({ value: toDto(signedIn.account), session: { kind: "start", token: signedIn.token } });
 }
 
@@ -247,6 +249,32 @@ export function createAccountsRunners(accounts: AccountService): AccountsRunners
 			const changed = await accounts.changePassword(caller, current.value, next.value);
 
 			return changed.ok ? answer({}) : fail(passwordCheckFailure(changed.error.kind));
+		}),
+
+		"accounts/request-reset": publicProcedure("accounts/request-reset", function requestReset(input) {
+			// An address that cannot be one has no account: the same answer as for one that has, so nothing is revealed.
+			const email = toEmailAddress(input.email);
+
+			if (!email.ok) {
+				return answer({});
+			}
+
+			const requested = accounts.requestPasswordReset(email.value);
+
+			return requested.ok ? answer({}) : fail({ code: "errors.reset-unavailable", params: {} });
+		}),
+
+		"accounts/reset-password": publicProcedure("accounts/reset-password", async function resetPassword(input) {
+			const next = readNewPassword(input.newPassword);
+
+			if (!next.ok) {
+				return next;
+			}
+
+			// Any text is a token: one nobody was mailed simply matches no request.
+			const reset = await accounts.resetPassword(opaqueText<ResetToken>(input.token), next.value);
+
+			return reset.ok ? signedInAnswer(reset.value) : fail({ code: "errors.invalid-reset", params: {} });
 		}),
 
 		"accounts/delete": accountProcedure("accounts/delete", async function deleteAccount(input, caller) {

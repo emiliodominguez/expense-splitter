@@ -9,6 +9,7 @@ import { TextField } from "../components/field";
 import { Problem } from "../components/money";
 import { call, troubleMessage } from "../lib/api";
 import { useTranslation } from "../lib/i18n";
+import { usePageTitle } from "../lib/page";
 import { groupPath, Link, navigate } from "../lib/router";
 import { useLoaded, useTask } from "../lib/task";
 
@@ -45,6 +46,8 @@ export function JoinScreen({ token, account }: { readonly token: string; readonl
 	);
 
 	const memberOf = loaded.kind === "ready" && loaded.value.kind === "member" ? loaded.value.groupId : undefined;
+
+	usePageTitle(loaded.kind === "ready" && loaded.value.kind === "invited" ? loaded.value.groupName : undefined);
 
 	useEffect(
 		function enterOwnGroup() {

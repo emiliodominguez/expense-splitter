@@ -2,9 +2,11 @@ import type { Server } from "node:http";
 
 import { createAccounts, createScryptHasher } from "#core/accounts/index";
 import { createGroups } from "#core/groups/index";
+import { absent, found } from "#core/shared/domain/lookup";
 import { fail, type Result, succeed } from "#core/shared/domain/result";
 import { randomIdentifiers } from "#platform/identifiers";
 import type { Log } from "#platform/log";
+import { createSmtpSender } from "#platform/mail/smtp";
 import { openDatabase } from "#platform/sqlite/database";
 import { migrate, type MigrationFailure } from "#platform/sqlite/migrations";
 import { createUnitOfWork } from "#platform/sqlite/unit-of-work";
@@ -18,6 +20,7 @@ import { createApi } from "./api/router";
 import type { Environment } from "./environment";
 import { createHttpServer } from "./http";
 import { migrations } from "./migrations";
+import { createResetCourier } from "./reset-mail";
 
 /**
  * Why the server could not take the port it was given: another process holds it, or this one may not use it.
@@ -136,18 +139,27 @@ export async function startApp(environment: Environment, version: string, log: L
 
 		const groups = createGroups({ database, ids: randomIdentifiers, clock: systemClock, unitOfWork, onGroupChanged: hub.announce });
 
+		// A link leads to the first address the app is opened from.
+		const [origin] = environment.origins;
+
+		const courier =
+			environment.mail.found && origin !== undefined
+				? found(createResetCourier({ sender: createSmtpSender(environment.mail.value, systemClock), origin, log }))
+				: absent;
+
 		const accounts = await createAccounts({
 			database,
 			hasher: createScryptHasher(),
 			ids: randomIdentifiers,
 			clock: systemClock,
 			unitOfWork,
+			courier,
 			onAccountDeleted(accountId) {
 				groups.forgetAccount(accountId);
 			},
 		});
 
-		accounts.purgeExpiredSessions();
+		accounts.purgeExpired();
 
 		/**
 		 * Write down the expenses that came back. A fault in one of them is logged and never stops the server.
@@ -187,8 +199,8 @@ export async function startApp(environment: Environment, version: string, log: L
 
 		log.info("server.started", { port: listening.value, version });
 
-		const purge = setInterval(function purgeSessions() {
-			accounts.purgeExpiredSessions();
+		const purge = setInterval(function purgeExpired() {
+			accounts.purgeExpired();
 		}, sessionPurgeIntervalMs);
 
 		purge.unref();

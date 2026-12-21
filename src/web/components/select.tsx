@@ -3,6 +3,7 @@
 
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
+import { nextStartingWith } from "../lib/type-ahead";
 import { Icon } from "./icon";
 
 import styles from "./select.module.scss";
@@ -119,9 +120,15 @@ export function Select<Value extends string>({
 
 		const move = moves[event.key];
 
+		const typed = nextStartingWith(options, open ? active : selected, event);
+
 		if (move !== undefined) {
 			event.preventDefault();
 			setActive(open ? move : selected);
+			setOpen(true);
+		} else if (typed !== undefined) {
+			event.preventDefault();
+			setActive(typed);
 			setOpen(true);
 		} else if (open && (event.key === "Enter" || event.key === " ")) {
 			event.preventDefault();

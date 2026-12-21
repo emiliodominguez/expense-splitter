@@ -13,6 +13,7 @@ import { useGroupFeed } from "../lib/live";
 import { memberLabel, memberName } from "../lib/members";
 import { formatMoney, magnitude, standing } from "../lib/money";
 import { useOutbox } from "../lib/outbox-provider";
+import { usePageTitle } from "../lib/page";
 import { Link } from "../lib/router";
 import { keptNames } from "../lib/store";
 import { useLoaded } from "../lib/task";
@@ -128,6 +129,7 @@ export function GroupScreen({ accountId, groupId }: { readonly accountId: string
 	);
 
 	useGroupFeed(groupId, reload);
+	usePageTitle(loaded.kind === "ready" ? loaded.value.name : undefined);
 
 	if (loaded.kind === "loading") {
 		return <p className={styles["note"]}>{t("status.loading")}</p>;

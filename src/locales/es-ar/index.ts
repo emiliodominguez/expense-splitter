@@ -3,6 +3,7 @@ import type { Catalog } from "../translation";
 export const esAR: Catalog = {
 	app: {
 		name: "Amigastos",
+		"page-title": "{title} · Amigastos",
 	},
 	home: {
 		title: "Dividí lo que sea con quien sea",
@@ -37,6 +38,7 @@ export const esAR: Catalog = {
 		email: "Email",
 		password: "Contraseña",
 		"password-hint": "Al menos {minimum} caracteres. Unas pocas palabras funcionan bien.",
+		forgot: "¿Olvidaste tu contraseña?",
 	},
 	account: {
 		"payment-alias": "Dónde pagarte",
@@ -272,6 +274,56 @@ export const esAR: Catalog = {
 		expense: "Gasto",
 		payment: "Pago",
 	},
+	reset: {
+		"ask-title": "Recuperá tu contraseña",
+		"ask-body": "Escribí el email de tu cuenta y te mandamos un enlace para elegir una contraseña nueva.",
+		send: "Mandar el enlace",
+		sent: "Si ese email tiene una cuenta, el enlace está en camino. Revisá también el correo no deseado.",
+		title: "Elegí una contraseña nueva",
+		save: "Guardar e ingresar",
+		back: "Volver a ingresar",
+	},
+	mail: {
+		reset: {
+			subject: "Elegí una contraseña nueva",
+			greeting: "Hola {name}:",
+			body: "Alguien pidió una contraseña nueva para tu cuenta de Amigastos. Abrí este enlace para elegirla:",
+			expires: "El enlace sirve una sola vez, durante {minutes} minutos.",
+			ignore: "Si no fuiste vos, ignorá este mensaje: tu contraseña queda como está.",
+		},
+	},
+	update: {
+		ready: "Hay una versión nueva de Amigastos.",
+		reload: "Recargar",
+	},
+	install: {
+		title: "Instalá la app",
+		body: "Abrí Amigastos desde tu pantalla de inicio, a pantalla completa, y seguí cargando gastos sin señal.",
+		action: "Instalar",
+		ios: "En iPhone o iPad, abrí esta página en Safari, tocá Compartir y después Agregar a inicio.",
+		other: "El menú de tu navegador tiene una opción para instalar esta app o agregarla a la pantalla de inicio.",
+		done: "Amigastos está instalada en este dispositivo.",
+	},
+	import: {
+		title: "Traer gastos de Splitwise",
+		body: "En Splitwise, desde la web, abrí el grupo, elegí Exportar como hoja de cálculo y seleccioná ese archivo acá.",
+		pick: "Elegir el archivo",
+		"not-an-export": "Esto no es la exportación de un grupo de Splitwise.",
+		found: "Este archivo tiene {expenses} gastos y {payments} pagos para traer.",
+		people: "Quién es quién",
+		person: "{name} es",
+		"new-person": "Una persona nueva",
+		"same-member": "Dos personas del archivo no pueden ser el mismo integrante.",
+		skipped: "Queda afuera {count} fila:|Quedan afuera {count} filas:",
+		reason: {
+			"other-currency": "{count} en una moneda que no es {currency}",
+			"several-payers": "{count} que pagó más de una persona",
+			unreadable: "{count} que no se pudo leer",
+		},
+		start: "Traerlos",
+		progress: "{done} de {total} enviados",
+		done: "Listo. Ya hay {count} movimiento en el grupo.|Listo. Ya hay {count} movimientos en el grupo.",
+	},
 	errors: {
 		"repeat-too-far-back": "Un gasto que se repite no puede empezar tan atrás que ya toque {maximum} veces. Ponele una fecha más cercana.",
 		"invalid-note": "Una nota tiene hasta {maximum} caracteres.",
@@ -292,6 +344,8 @@ export const esAR: Catalog = {
 		"email-taken": "Ya hay una cuenta con ese email. Ingresá con ella.",
 		"invalid-credentials": "El email o la contraseña no son correctos.",
 		"wrong-password": "Esa no es tu contraseña actual.",
+		"reset-unavailable": "Este servidor no puede mandar correo, así que no puede recuperar contraseñas. Avisale a quien lo administra.",
+		"invalid-reset": "Este enlace ya no sirve. Pedí uno nuevo.",
 		"invalid-group-name": "Ponele al grupo un nombre de hasta {maximum} caracteres.",
 		"invalid-description": "Contá para qué fue, en hasta {maximum} caracteres.",
 		"invalid-amount": "Ingresá un monto mayor a cero.",

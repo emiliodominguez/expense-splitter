@@ -58,5 +58,11 @@ export const accountsProcedures = {
 		input: z.strictObject({ currentPassword: passwordInput, newPassword: passwordInput }),
 		output: nothing,
 	},
+	"accounts/request-reset": { access: "public", input: z.strictObject({ email: emailInput }), output: nothing },
+	"accounts/reset-password": {
+		access: "public",
+		input: z.strictObject({ token: z.string().max(200), newPassword: passwordInput }),
+		output: accountSchema,
+	},
 	"accounts/delete": { access: "account", input: z.strictObject({ password: passwordInput }), output: nothing },
 } as const;

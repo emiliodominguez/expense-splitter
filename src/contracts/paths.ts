@@ -21,3 +21,9 @@ export type LiveEvent = (typeof liveEvents)[keyof typeof liveEvents];
  * every address of the app.
  */
 export const workerAddress = "/sw.js";
+
+/**
+ * The screen where a person asks for a new password, and where a mailed link leads. The link carries its secret after
+ * a `#`.
+ */
+export const resetPath = "/reset";

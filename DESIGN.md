@@ -12,6 +12,7 @@ How Amigastos looks and behaves. A change to the identity is recorded here in th
 ## Rules
 
 - Hairlines and flat fills. No rounded boxes outlined with colored borders.
+- Text and meaning colors keep a contrast of at least 4.5 to 1 on the surface and on both fills. Check a new color against all three before adding it.
 - Color only for meaning: good (owed to you, well within a budget), middling (close to a budget), bad (you owe, a problem, over a budget), and focus. A colored number always shows the number and a word or sign beside the color.
 - Custom controls: a select is a button plus listbox enhancing a hidden native select; checkboxes and radios are drawn with `appearance: none`.
 - Icons, checks, carets and separators are SVG.

@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import {
+	type Account,
 	type AccountService,
 	accountsMigrations,
 	createAccounts,
@@ -9,12 +10,14 @@ import {
 	type EmailAddress,
 	type NewPassword,
 	type PasswordAttempt,
+	type ResetToken,
 	type SignUp,
 	toDisplayName,
 	toEmailAddress,
 	toNewPassword,
 	toPasswordAttempt,
 } from "#core/accounts/index";
+import { absent, found } from "#core/shared/domain/lookup";
 import type { Result } from "#core/shared/domain/result";
 import { randomIdentifiers } from "#platform/identifiers";
 import { openDatabase } from "#platform/sqlite/database";
@@ -98,6 +101,10 @@ export interface AccountsHarness {
 	readonly accounts: AccountService;
 	readonly database: DatabaseSync;
 	/**
+	 * Every reset link handed to the courier, oldest first.
+	 */
+	readonly mailed: readonly { readonly account: Account; readonly token: ResetToken }[];
+	/**
 	 * Move the clock forward.
 	 */
 	advance(milliseconds: number): void;
@@ -107,13 +114,16 @@ export interface AccountsHarness {
 /**
  * Assemble the accounts context as the app does, on an in-memory database.
  *
+ * @param mail - Whether the server can send mail.
  * @returns The harness.
  */
-export async function createAccountsHarness(): Promise<AccountsHarness> {
+export async function createAccountsHarness(mail: "mail" | "no-mail" = "mail"): Promise<AccountsHarness> {
 	const database = openDatabase({ kind: "memory" });
 	let time = new Date("2026-06-01T12:00:00.000Z").getTime();
 
 	valueOf(migrate(database, accountsMigrations));
+
+	const mailed: { account: Account; token: ResetToken }[] = [];
 
 	const accounts = await createAccounts({
 		database,
@@ -121,12 +131,21 @@ export async function createAccountsHarness(): Promise<AccountsHarness> {
 		ids: randomIdentifiers,
 		clock: () => new Date(time),
 		unitOfWork: createUnitOfWork(database),
+		courier:
+			mail === "mail"
+				? found({
+						deliver(account, token) {
+							mailed.push({ account, token });
+						},
+					})
+				: absent,
 		onAccountDeleted: () => undefined,
 	});
 
 	return {
 		accounts,
 		database,
+		mailed,
 		advance(milliseconds) {
 			time += milliseconds;
 		},

@@ -13,6 +13,7 @@ import { Select } from "../components/select";
 import { Sheet } from "../components/sheet";
 import { call, troubleMessage } from "../lib/api";
 import { useTranslation } from "../lib/i18n";
+import { usePageTitle } from "../lib/page";
 import { groupPath, Link, navigate } from "../lib/router";
 import { keptNames } from "../lib/store";
 import { useLoaded, useTask } from "../lib/task";
@@ -106,6 +107,9 @@ function NewGroup({ account, onClose }: { readonly account: AccountDto; readonly
  */
 export function GroupsScreen({ account }: { readonly account: AccountDto }): ReactNode {
 	const { t } = useTranslation();
+
+	usePageTitle(t("groups.title"));
+
 	const [creating, setCreating] = useState(false);
 
 	const { loaded, reload } = useLoaded(

@@ -8,6 +8,7 @@ import { accountSchema, sessionStateSchema } from "#contracts/accounts";
 import type { InputOf, ProcedureName } from "#contracts/api";
 import { failureSchema } from "#contracts/system";
 import { createLog } from "#platform/log";
+import { type MailCatcher, startMailCatcher } from "#platform/mail/catcher";
 
 import { type RunningApp, startApp } from "../../src/server/app";
 import { readEnvironment } from "../../src/server/environment";
@@ -17,6 +18,7 @@ const password = "correct horse battery";
 
 let folder: string;
 let running: RunningApp[];
+let catchers: MailCatcher[];
 
 /**
  * Start the app as the real process does, on this test's own database.
@@ -128,10 +130,16 @@ beforeEach(() => {
 	mkdirSync(join(folder, "web"));
 	writeFileSync(join(folder, "web", "index.html"), "<!doctype html><title>app</title>");
 	running = [];
+	catchers = [];
 });
 
 afterEach(async () => {
 	await Promise.all(running.map((app) => app.stop()));
+
+	for (const catcher of catchers) {
+		catcher.close();
+	}
+
 	rmSync(folder, { recursive: true, force: true });
 });
 
@@ -416,6 +424,180 @@ describe("requests the API does not take", () => {
 
 		expect(answered.status).toBe(404);
 		expect(failureSchema.parse(answered.body)).toEqual({ code: "errors.not-found", params: {} });
+	});
+});
+
+/**
+ * Start the app beside a mail server that keeps what it is sent.
+ *
+ * @param answers - What the mail server says to each command, when not the usual.
+ * @returns The app and the mail server.
+ */
+async function startWithMail(answers: Readonly<Record<string, string>> = {}): Promise<{ app: RunningApp; mail: MailCatcher }> {
+	const mail = await startMailCatcher(answers);
+
+	catchers.push(mail);
+
+	const app = await start({ AMIGASTOS_MAIL_URL: `smtp://127.0.0.1:${mail.port}`, AMIGASTOS_MAIL_FROM: "amigastos@app.test" });
+
+	return { app, mail };
+}
+
+/**
+ * Wait for the mail server to have accepted a number of messages.
+ *
+ * @param mail - The mail server.
+ * @param count - How many.
+ * @returns The text of the last one.
+ */
+async function mailed(mail: MailCatcher, count: number): Promise<string> {
+	await expect.poll(() => mail.texts().length, { timeout: 2000 }).toBe(count);
+
+	return mail.texts().at(-1) ?? "";
+}
+
+describe("a forgotten password", () => {
+	test("a mailed link, in the account's language, sets a new password and signs the device in", async () => {
+		const { app, mail } = await startWithMail();
+		const old = await signUp(app);
+
+		expect(await call(app, "accounts/request-reset", { email: "Ana@Example.com" })).toMatchObject({ status: 200, body: {}, setCookie: "" });
+
+		const text = await mailed(mail, 1);
+		const [, token = ""] = /http:\/\/app\.test\/reset#(\S+)/u.exec(text) ?? [];
+
+		expect(text).toContain("Hola Ana:");
+		expect(text).toContain("30 minutos");
+		expect(mail.received).toContain("RCPT TO:<ana@example.com>");
+		expect(token).not.toBe("");
+
+		const reset = await call(app, "accounts/reset-password", { token, newPassword: "a brand new passphrase" });
+
+		expect(reset.status).toBe(200);
+		expect(accountSchema.parse(reset.body).email).toBe("ana@example.com");
+		expect(sessionStateSchema.parse((await call(app, "accounts/session", {}, { Cookie: reset.cookie })).body).kind).toBe("signed-in");
+		expect(sessionStateSchema.parse((await call(app, "accounts/session", {}, { Cookie: old })).body).kind).toBe("signed-out");
+		expect((await call(app, "accounts/sign-in", { email: "ana@example.com", password })).status).toBe(401);
+
+		const again = await call(app, "accounts/reset-password", { token, newPassword: "yet another passphrase" });
+
+		expect(again.status).toBe(410);
+		expect(failureSchema.parse(again.body).code).toBe("errors.invalid-reset");
+	});
+
+	test.each(["nobody@example.com", "not an address"])("asking for %j answers the same and mails nothing", async (email) => {
+		const { app, mail } = await startWithMail();
+
+		await signUp(app);
+
+		expect(await call(app, "accounts/request-reset", { email })).toMatchObject({ status: 200, body: {} });
+		expect(await call(app, "accounts/request-reset", { email: "ana@example.com" })).toMatchObject({ status: 200, body: {} });
+
+		await mailed(mail, 1);
+
+		expect(mail.received.filter((line) => line.startsWith("RCPT"))).toEqual(["RCPT TO:<ana@example.com>"]);
+	});
+
+	test("a new password that breaks the rules is refused and the link still works", async () => {
+		const { app, mail } = await startWithMail();
+
+		await signUp(app);
+		await call(app, "accounts/request-reset", { email: "ana@example.com" });
+
+		const [, token = ""] = /reset#(\S+)/u.exec(await mailed(mail, 1)) ?? [];
+		const short = await call(app, "accounts/reset-password", { token, newPassword: "short" });
+
+		expect(short.status).toBe(422);
+		expect(failureSchema.parse(short.body).code).toBe("errors.password-too-short");
+		expect((await call(app, "accounts/reset-password", { token, newPassword: "a brand new passphrase" })).status).toBe(200);
+	});
+
+	test("a guessed link is refused", async () => {
+		const { app } = await startWithMail();
+
+		await signUp(app);
+
+		const guessed = await call(app, "accounts/reset-password", { token: "guess", newPassword: "a brand new passphrase" });
+
+		expect(guessed.status).toBe(410);
+		expect(failureSchema.parse(guessed.body).code).toBe("errors.invalid-reset");
+	});
+
+	test("a mail server that refuses the message is logged without the address, and the answer is the same", async () => {
+		const mail = await startMailCatcher({ RCPT: "550 nobody" });
+
+		catchers.push(mail);
+
+		const lines: string[] = [];
+
+		const started = await startApp(
+			readEnvironment({
+				PORT: "0",
+				AMIGASTOS_DATABASE: join(folder, "data", "app.sqlite"),
+				AMIGASTOS_WEB_DIR: join(folder, "web"),
+				AMIGASTOS_ORIGINS: pageOrigin,
+				AMIGASTOS_MAIL_URL: `smtp://127.0.0.1:${mail.port}`,
+				AMIGASTOS_MAIL_FROM: "amigastos@app.test",
+			}),
+			"1.2.3",
+			createLog((line) => lines.push(line)),
+		);
+
+		if (!started.ok) {
+			throw new Error(`Expected the app to start, got ${started.error.kind}`);
+		}
+
+		running.push(started.value);
+		await signUp(started.value);
+
+		expect(await call(started.value, "accounts/request-reset", { email: "ana@example.com" })).toMatchObject({ status: 200, body: {} });
+
+		await expect.poll(() => lines.some((line) => line.includes("mail.failed")), { timeout: 2000 }).toBe(true);
+
+		expect(lines.join("\n")).not.toContain("ana@example.com");
+		expect(lines.find((line) => line.includes("mail.failed"))).toContain('"reason":"mail-refused"');
+	});
+
+	test("a server with no mail says it cannot, instead of pretending a link is on its way", async () => {
+		const app = await start();
+
+		await signUp(app);
+
+		const asked = await call(app, "accounts/request-reset", { email: "ana@example.com" });
+
+		expect(asked.status).toBe(503);
+		expect(failureSchema.parse(asked.body).code).toBe("errors.reset-unavailable");
+	});
+
+	test.each([
+		["half a setting", { AMIGASTOS_MAIL_URL: "smtps://user:secret@mail.test:465" }],
+		["the other half", { AMIGASTOS_MAIL_FROM: "amigastos@app.test" }],
+		["an address that is not a mail server's", { AMIGASTOS_MAIL_URL: "https://mail.test:465", AMIGASTOS_MAIL_FROM: "amigastos@app.test" }],
+		["a mail server with no port", { AMIGASTOS_MAIL_URL: "smtps://mail.test", AMIGASTOS_MAIL_FROM: "amigastos@app.test" }],
+		["an account escaped wrongly", { AMIGASTOS_MAIL_URL: "smtps://us%zz:secret@mail.test:465", AMIGASTOS_MAIL_FROM: "amigastos@app.test" }],
+		["a sending address that is not one", { AMIGASTOS_MAIL_URL: "smtps://mail.test:465", AMIGASTOS_MAIL_FROM: "amigastos" }],
+	])("%s stops the start", (_case, variables) => {
+		expect(() => readEnvironment(variables)).toThrow(/AMIGASTOS_MAIL|email/iu);
+	});
+
+	test("mail settings left empty are settings not given", () => {
+		expect(readEnvironment({ AMIGASTOS_MAIL_URL: "", AMIGASTOS_MAIL_FROM: "" }).mail).toEqual({ found: false });
+	});
+
+	test("the mail server's account is read from its address, with what was escaped in it", () => {
+		const { mail } = readEnvironment({ AMIGASTOS_MAIL_URL: "smtps://us%40er:p%3Ass@mail.test:465", AMIGASTOS_MAIL_FROM: "amigastos@app.test" });
+
+		expect(mail).toEqual({
+			found: true,
+			value: {
+				host: "mail.test",
+				port: 465,
+				secure: true,
+				credentials: { username: "us@er", password: "p:ss" },
+				from: "amigastos@app.test",
+				timeoutMs: 10_000,
+			},
+		});
 	});
 });
 

@@ -54,4 +54,15 @@ Known limit: "today" for an expense that comes back is the day in universal time
 
 ## Phase 6: Polish
 
-Password reset by mail, passkeys, avatars, notifications, an accessibility pass, and import from other expense apps' exports.
+Done:
+
+- Password reset by mail: a single-use link that works for 30 minutes, sent over SMTP, in the account's language. The answer
+  never says whether an address has an account.
+- Installing the app: an install button where the browser offers one, the steps to follow where it does not, and a notice
+  when a newer version is ready.
+- An accessibility pass: text contrast of at least 4.5 to 1 on every fill, a page title per screen, focus that follows
+  navigation, and type-to-jump in the drawn select.
+- Import from Splitwise: a group's exported spreadsheet becomes expenses and payments, with each person matched to a member.
+  Rows in another currency or paid by more than one person are left out and counted.
+
+Still to do: passkeys, avatars and notifications.

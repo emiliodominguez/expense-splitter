@@ -47,6 +47,8 @@ export const failureSchema = z.discriminatedUnion("code", [
 	plain("errors.email-taken"),
 	plain("errors.invalid-credentials"),
 	plain("errors.wrong-password"),
+	plain("errors.reset-unavailable"),
+	plain("errors.invalid-reset"),
 	z.strictObject({ code: z.literal("errors.invalid-group-name"), params: z.strictObject({ maximum: z.number().int().positive() }) }),
 	z.strictObject({ code: z.literal("errors.invalid-description"), params: z.strictObject({ maximum: z.number().int().positive() }) }),
 	z.strictObject({ code: z.literal("errors.invalid-note"), params: z.strictObject({ maximum: z.number().int().positive() }) }),

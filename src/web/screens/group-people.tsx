@@ -15,6 +15,7 @@ import { memberLabel } from "../lib/members";
 import { amountToInput, parsePositiveAmount } from "../lib/money";
 import { joinPath, navigate } from "../lib/router";
 import { useTask } from "../lib/task";
+import { ImportSection } from "./import-sheet";
 
 import styles from "./forms.module.scss";
 
@@ -261,6 +262,7 @@ export function GroupPeople({ group, onChanged }: { readonly group: GroupDto; re
 					</Button>
 				</div>
 			</section>
+			<ImportSection group={group} onChanged={onChanged} />
 			<section className={styles["section"]}>
 				<h3 className={styles["legend"]}>{t("group.settings")}</h3>
 				<form

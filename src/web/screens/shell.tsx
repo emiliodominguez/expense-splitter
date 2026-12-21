@@ -1,12 +1,22 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import type { AccountDto } from "#contracts/accounts";
 
+import { Button } from "../components/button";
 import { Icon } from "../components/icon";
+import { useUpdateReady } from "../lib/device-app";
 import { useTranslation } from "../lib/i18n";
-import { Link } from "../lib/router";
+import { usePageTitle } from "../lib/page";
+import { Link, usePath } from "../lib/router";
 
 import styles from "./shell.module.scss";
+
+/**
+ * Load the page again, which shows the newest version of the app.
+ */
+function reload(): void {
+	location.reload();
+}
 
 /**
  * The frame every signed-in screen sits in: the app's name leading home, and the way to one's account.
@@ -18,6 +28,20 @@ import styles from "./shell.module.scss";
  */
 export function Shell({ account, children }: { readonly account: AccountDto; readonly children: ReactNode }): ReactNode {
 	const { t } = useTranslation();
+	const updateReady = useUpdateReady();
+	const path = usePath();
+	const main = useRef<HTMLElement>(null);
+	const shownPath = useRef(path);
+
+	useEffect(
+		function focusNewScreen() {
+			if (shownPath.current !== path) {
+				shownPath.current = path;
+				main.current?.focus();
+			}
+		},
+		[path],
+	);
 
 	return (
 		<div className={styles["shell"]}>
@@ -30,7 +54,17 @@ export function Shell({ account, children }: { readonly account: AccountDto; rea
 					<span className={styles["account-name"]}>{account.name}</span>
 				</Link>
 			</header>
-			<main className={styles["main"]}>{children}</main>
+			{updateReady ? (
+				<output className={styles["update"]}>
+					<span>{t("update.ready")}</span>
+					<Button icon="refresh" onPress={reload}>
+						{t("update.reload")}
+					</Button>
+				</output>
+			) : undefined}
+			<main ref={main} className={styles["main"]} tabIndex={-1}>
+				{children}
+			</main>
 		</div>
 	);
 }
@@ -45,6 +79,8 @@ export function Shell({ account, children }: { readonly account: AccountDto; rea
  * @returns The screen.
  */
 export function Message({ title, body, children }: { readonly title: string; readonly body: string; readonly children?: ReactNode }): ReactNode {
+	usePageTitle();
+
 	return (
 		<section className={styles["message"]}>
 			<h1 className={styles["message-title"]}>{title}</h1>

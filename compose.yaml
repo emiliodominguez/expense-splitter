@@ -24,6 +24,9 @@ services:
       AMIGASTOS_ORIGINS: https://amigastos.sideworks.site
       # The shared Caddy sends each client's address in X-Real-IP.
       AMIGASTOS_TRUST_PROXY: "true"
+      # Set both in .env beside this file to let people reset a forgotten password by mail.
+      AMIGASTOS_MAIL_URL: ${AMIGASTOS_MAIL_URL:-}
+      AMIGASTOS_MAIL_FROM: ${AMIGASTOS_MAIL_FROM:-}
     volumes:
       - data:/data
     healthcheck:

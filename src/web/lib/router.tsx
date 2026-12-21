@@ -1,5 +1,7 @@
 import { type MouseEvent, type ReactNode, useSyncExternalStore } from "react";
 
+import { resetPath } from "#contracts/paths";
+
 /**
  * Where in the app a path leads.
  */
@@ -8,6 +10,7 @@ export type Route =
 	| { readonly kind: "group"; readonly groupId: string }
 	| { readonly kind: "join"; readonly token: string }
 	| { readonly kind: "account" }
+	| { readonly kind: "reset" }
 	| { readonly kind: "not-found" };
 
 /**
@@ -27,6 +30,10 @@ export function toRoute(pathname: string): Route {
 
 	if (first === "account" && second === undefined) {
 		return { kind: "account" };
+	}
+
+	if (`/${first}` === resetPath && second === undefined) {
+		return { kind: "reset" };
 	}
 
 	if (second !== undefined && rest.length === 0) {
@@ -121,12 +128,21 @@ function currentPath(): string {
 }
 
 /**
+ * The path the browser is at, kept current as it changes.
+ *
+ * @returns The path.
+ */
+export function usePath(): string {
+	return useSyncExternalStore(subscribe, currentPath);
+}
+
+/**
  * The place in the app the browser is at, kept current as it changes.
  *
  * @returns The place.
  */
 export function useRoute(): Route {
-	return toRoute(useSyncExternalStore(subscribe, currentPath));
+	return toRoute(usePath());
 }
 
 /**

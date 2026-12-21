@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { sessionLifetimeMs, toPaymentAlias } from "#core/accounts/index";
+import { resetLifetimeMs, type ResetToken, sessionLifetimeMs, toPaymentAlias } from "#core/accounts/index";
 import { asIdentifier } from "#core/shared/domain/identifiers";
 import { absent, found } from "#core/shared/domain/lookup";
 import { opaqueText } from "#core/shared/domain/opaque";
@@ -19,7 +19,7 @@ beforeEach(async () => {
  * @param table - Table name.
  * @returns The count.
  */
-function countOf(table: "accounts" | "sessions"): number {
+function countOf(table: "accounts" | "sessions" | "password_resets"): number {
 	return Number(harness.database.prepare(`SELECT count(*) AS total FROM ${table}`).get()?.["total"]);
 }
 
@@ -114,7 +114,7 @@ describe("a session", () => {
 		const live = valueOf(await harness.accounts.signIn(email("ana@example.com"), attempt("correct horse battery")));
 
 		harness.advance(1);
-		harness.accounts.purgeExpiredSessions();
+		harness.accounts.purgeExpired();
 
 		expect(countOf("sessions")).toBe(1);
 		expect(harness.accounts.authenticate(live.token).ok).toBe(true);
@@ -193,6 +193,171 @@ describe("changing the password", () => {
 		});
 
 		expect((await harness.accounts.signIn(email("ana@example.com"), attempt("correct horse battery"))).ok).toBe(true);
+	});
+});
+
+/**
+ * The link mailed last.
+ *
+ * @returns Its token.
+ */
+function lastToken(): ResetToken {
+	const last = harness.mailed.at(-1);
+
+	if (!last) {
+		throw new Error("No reset link was mailed.");
+	}
+
+	return last.token;
+}
+
+describe("resetting a forgotten password", () => {
+	const ana = email("ana@example.com");
+	const twoMinutes = 2 * 60 * 1000;
+
+	test("mails a link that sets a new password, signs this device in and every other one out", async () => {
+		const before = valueOf(await harness.accounts.signUp(signUpOf()));
+
+		expect(harness.accounts.requestPasswordReset(ana)).toEqual({ ok: true, value: undefined });
+		expect(harness.mailed).toHaveLength(1);
+		expect(harness.mailed[0]?.account).toEqual(before.account);
+
+		const after = valueOf(await harness.accounts.resetPassword(lastToken(), newPassword("a brand new passphrase")));
+
+		expect(after.account).toEqual(before.account);
+		expect(harness.accounts.authenticate(after.token).ok).toBe(true);
+		expect(harness.accounts.authenticate(before.token).ok).toBe(false);
+		expect((await harness.accounts.signIn(ana, attempt("correct horse battery"))).ok).toBe(false);
+		expect((await harness.accounts.signIn(ana, attempt("a brand new passphrase"))).ok).toBe(true);
+	});
+
+	test("answers the same for an address with no account, and mails nothing", () => {
+		expect(harness.accounts.requestPasswordReset(email("nobody@example.com"))).toEqual({ ok: true, value: undefined });
+		expect(harness.mailed).toHaveLength(0);
+		expect(countOf("password_resets")).toBe(0);
+	});
+
+	test("a link works once", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+
+		expect((await harness.accounts.resetPassword(lastToken(), newPassword("a brand new passphrase"))).ok).toBe(true);
+		expect(await harness.accounts.resetPassword(lastToken(), newPassword("yet another passphrase"))).toEqual({
+			ok: false,
+			error: { kind: "invalid-reset" },
+		});
+
+		expect((await harness.accounts.signIn(ana, attempt("a brand new passphrase"))).ok).toBe(true);
+	});
+
+	test("a link followed twice at the same moment sets one password", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+
+		const outcomes = await Promise.all([
+			harness.accounts.resetPassword(lastToken(), newPassword("a brand new passphrase")),
+			harness.accounts.resetPassword(lastToken(), newPassword("yet another passphrase")),
+		]);
+
+		expect(outcomes.filter((outcome) => outcome.ok)).toHaveLength(1);
+		expect(countOf("sessions")).toBe(1);
+	});
+
+	test.each([
+		[resetLifetimeMs - 1, true],
+		[resetLifetimeMs, false],
+	])("a link %d ms old works: %s", async (age, works) => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+		harness.advance(age);
+
+		expect((await harness.accounts.resetPassword(lastToken(), newPassword("a brand new passphrase"))).ok).toBe(works);
+		expect((await harness.accounts.signIn(ana, attempt("correct horse battery"))).ok).toBe(!works);
+	});
+
+	test("a link that ran out is spent by the attempt, and purged otherwise", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+		harness.advance(resetLifetimeMs - 1);
+		harness.accounts.purgeExpired();
+
+		expect(countOf("password_resets")).toBe(1);
+
+		harness.advance(1);
+		harness.accounts.purgeExpired();
+
+		expect(countOf("password_resets")).toBe(0);
+	});
+
+	test("text nobody was mailed is no link", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+
+		expect(await harness.accounts.resetPassword(opaqueText<ResetToken>("guess"), newPassword("a brand new passphrase"))).toEqual({
+			ok: false,
+			error: { kind: "invalid-reset" },
+		});
+
+		expect(countOf("password_resets")).toBe(1);
+	});
+
+	test.each([
+		[twoMinutes - 1, 1],
+		[twoMinutes, 2],
+	])("asking again after %d ms leaves %d mails sent", async (pause, mails) => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+		harness.advance(pause);
+		harness.accounts.requestPasswordReset(ana);
+
+		expect(harness.mailed).toHaveLength(mails);
+	});
+
+	test("asking again makes the earlier link useless", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+
+		const earlier = lastToken();
+
+		harness.advance(twoMinutes);
+		harness.accounts.requestPasswordReset(ana);
+
+		expect((await harness.accounts.resetPassword(earlier, newPassword("a brand new passphrase"))).ok).toBe(false);
+		expect((await harness.accounts.resetPassword(lastToken(), newPassword("a brand new passphrase"))).ok).toBe(true);
+	});
+
+	test("changing the password the usual way makes a mailed link useless", async () => {
+		const here = valueOf(await harness.accounts.signUp(signUpOf()));
+
+		harness.accounts.requestPasswordReset(ana);
+		await harness.accounts.changePassword(
+			valueOf(harness.accounts.authenticate(here.token)),
+			attempt("correct horse battery"),
+			newPassword("a brand new passphrase"),
+		);
+
+		expect((await harness.accounts.resetPassword(lastToken(), newPassword("yet another passphrase"))).ok).toBe(false);
+	});
+
+	test("stores no token, and deleting the account takes its request with it", async () => {
+		await harness.accounts.signUp(signUpOf());
+		harness.accounts.requestPasswordReset(ana);
+
+		expect(JSON.stringify(harness.database.prepare("SELECT * FROM password_resets").all())).not.toContain(lastToken());
+
+		const { account } = valueOf(await harness.accounts.signIn(ana, attempt("correct horse battery")));
+
+		await harness.accounts.deleteAccount(account.id, attempt("correct horse battery"));
+
+		expect(countOf("password_resets")).toBe(0);
+	});
+
+	test("a server that sends no mail says so instead of pretending", async () => {
+		const silent = await createAccountsHarness("no-mail");
+
+		await silent.accounts.signUp(signUpOf());
+
+		expect(silent.accounts.requestPasswordReset(ana)).toEqual({ ok: false, error: { kind: "reset-unavailable" } });
 	});
 });
 

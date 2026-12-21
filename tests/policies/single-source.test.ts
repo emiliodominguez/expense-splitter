@@ -106,6 +106,8 @@ describe("the server's settings", () => {
 
 		expect(Object.keys(documented).toSorted()).toEqual([
 			"AMIGASTOS_DATABASE",
+			"AMIGASTOS_MAIL_FROM",
+			"AMIGASTOS_MAIL_URL",
 			"AMIGASTOS_ORIGINS",
 			"AMIGASTOS_TRUST_PROXY",
 			"AMIGASTOS_WEB_DIR",

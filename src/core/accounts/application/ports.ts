@@ -5,6 +5,7 @@ import type { Result } from "#core/shared/domain/result";
 import type { Account, ProfileChange } from "../domain/account";
 import type { EmailAddress } from "../domain/email-address";
 import type { NewPassword, PasswordAttempt, PasswordHash } from "../domain/password";
+import type { PasswordReset, ResetToken, ResetTokenHash } from "../domain/reset";
 import type { Session, SessionToken, SessionTokenHash } from "../domain/session";
 
 /**
@@ -42,6 +43,10 @@ export interface SessionStore {
 	extend(id: SessionId, expiresAt: Date): void;
 	delete(id: SessionId): void;
 	/**
+	 * End every session of an account: whoever held its old password is signed out everywhere.
+	 */
+	deleteAll(accountId: AccountId): void;
+	/**
 	 * End every session of an account but one: the device that asked stays signed in.
 	 */
 	deleteOthers(accountId: AccountId, keep: SessionId): void;
@@ -60,9 +65,43 @@ export interface PasswordHasher {
 }
 
 /**
- * Mints session tokens nobody can guess, and hashes them for storage.
+ * Where requests for a new password are kept, by the hash of their token. An account has at most one.
  */
-export interface SessionTokens {
-	mint(): SessionToken;
-	hash(token: SessionToken): SessionTokenHash;
+export interface ResetStore {
+	/**
+	 * Keep an account's request, in place of the one it had.
+	 */
+	replace(reset: PasswordReset, tokenHash: ResetTokenHash): void;
+	findByAccount(accountId: AccountId): Lookup<PasswordReset>;
+	findByTokenHash(tokenHash: ResetTokenHash): Lookup<PasswordReset>;
+	/**
+	 * Use up the request a token belongs to: it is handed over and forgotten in one step, so a link works once even when
+	 * it is followed twice at the same moment.
+	 */
+	take(tokenHash: ResetTokenHash): Lookup<PasswordReset>;
+	delete(accountId: AccountId): void;
+	/**
+	 * Remove the requests whose link stopped working before a moment.
+	 */
+	deleteExpired(now: Date): void;
 }
+
+/**
+ * Carries a reset link to its account's mailbox. Delivery happens in the background and never fails the request: the
+ * person asking is told the same thing whether or not a mail goes out.
+ */
+export interface ResetCourier {
+	deliver(account: Account, token: ResetToken): void;
+}
+
+/**
+ * Mints secret tokens nobody can guess, and hashes them for storage.
+ */
+export interface SecretTokens<Token, Hash> {
+	mint(): Token;
+	hash(token: Token): Hash;
+}
+
+export type SessionTokens = SecretTokens<SessionToken, SessionTokenHash>;
+
+export type ResetTokens = SecretTokens<ResetToken, ResetTokenHash>;

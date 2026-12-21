@@ -38,12 +38,17 @@ Environment variables, all optional (see `.env.example`):
 | `AMIGASTOS_WEB_DIR`     | `out/web`                                     | Folder with the built web app                                       |
 | `AMIGASTOS_ORIGINS`     | `http://localhost:5173,http://localhost:3000` | Pages allowed to call the API, comma-separated                      |
 | `AMIGASTOS_TRUST_PROXY` | `false`                                       | Whether a proxy in front sends each client's address in `X-Real-IP` |
+| `AMIGASTOS_MAIL_URL`    |                                               | Mail server for reset links: `smtps://user:password@host:465`       |
+| `AMIGASTOS_MAIL_FROM`   |                                               | Address reset links are sent from; goes with `AMIGASTOS_MAIL_URL`   |
+
+Without the two mail settings the app works, but nobody can reset a forgotten password. Any provider that takes SMTP over TLS
+on port 465 works, so changing provider is changing one variable.
 
 ## Layout
 
 ```
 src/core        domain, by bounded context; shared kernel in core/shared
-src/platform    technical services: SQLite, logging
+src/platform    technical services: SQLite, logging, mail
 src/contracts   zod schemas and DTOs shared by server and web
 src/server      HTTP server: the API and the built web app
 src/web         React web app; src/web/worker is the service worker that keeps it for offline use

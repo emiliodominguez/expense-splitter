@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 
 import { limits } from "#contracts/limits";
+import { resetPath } from "#contracts/paths";
 
 import { Button } from "../components/button";
 import { Segmented } from "../components/choice";
@@ -8,6 +9,8 @@ import { TextField } from "../components/field";
 import { Problem } from "../components/money";
 import { call, troubleMessage } from "../lib/api";
 import { useTranslation } from "../lib/i18n";
+import { usePageTitle } from "../lib/page";
+import { Link } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTask } from "../lib/task";
 
@@ -30,6 +33,8 @@ export function AuthScreen({ invited }: { readonly invited: boolean }): ReactNod
 	const [email, setEmail] = useState("");
 	const [name, setName] = useState("");
 	const [password, setPassword] = useState("");
+
+	usePageTitle();
 
 	return (
 		<main className={styles["screen"]}>
@@ -76,6 +81,7 @@ export function AuthScreen({ invited }: { readonly invited: boolean }): ReactNod
 				<Button kind="primary" type="submit" busy={task.busy} wide>
 					{t(mode === "sign-in" ? "auth.sign-in" : "auth.sign-up")}
 				</Button>
+				{mode === "sign-in" ? <Link to={resetPath}>{t("auth.forgot")}</Link> : undefined}
 			</form>
 		</main>
 	);

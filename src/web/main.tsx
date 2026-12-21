@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { workerAddress } from "#contracts/paths";
 
 import { App } from "./app";
+import { watchDeviceApp } from "./lib/device-app";
 import { TranslationProvider } from "./lib/i18n";
 import { SessionProvider } from "./lib/session";
 
@@ -16,6 +17,8 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 		return undefined;
 	});
 }
+
+watchDeviceApp();
 
 const root = document.querySelector("#root");
 

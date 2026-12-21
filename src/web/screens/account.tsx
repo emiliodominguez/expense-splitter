@@ -11,7 +11,9 @@ import { Select } from "../components/select";
 import { Sheet } from "../components/sheet";
 import { call, troubleMessage } from "../lib/api";
 import { forgetAccount } from "../lib/device";
+import { install, useInstallWay } from "../lib/device-app";
 import { useTranslation } from "../lib/i18n";
+import { usePageTitle } from "../lib/page";
 import { navigate } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTask } from "../lib/task";
@@ -147,6 +149,40 @@ function PasswordChange(): ReactNode {
 }
 
 /**
+ * Ask the person whether to install the app.
+ */
+function askToInstall(): void {
+	void install();
+}
+
+/**
+ * Put the app on this device's home screen: with the browser's own question where it offers one, and with the steps to
+ * follow where it does not.
+ *
+ * @returns The section.
+ */
+function Install(): ReactNode {
+	const { t } = useTranslation();
+	const way = useInstallWay();
+
+	return (
+		<section className={styles["section"]}>
+			<h2 className={styles["section-title"]}>{t("install.title")}</h2>
+			<p className={styles["note"]}>{t(way === "installed" ? "install.done" : "install.body")}</p>
+			{way === "ios" ? <p className={styles["hint"]}>{t("install.ios")}</p> : undefined}
+			{way === "menu" ? <p className={styles["hint"]}>{t("install.other")}</p> : undefined}
+			{way === "prompt" ? (
+				<div className={styles["actions"]}>
+					<Button kind="primary" icon="download" onPress={askToInstall}>
+						{t("install.action")}
+					</Button>
+				</div>
+			) : undefined}
+		</section>
+	);
+}
+
+/**
  * One's account: profile, password, signing out and deleting it.
  *
  * @param props - Component props.
@@ -155,6 +191,9 @@ function PasswordChange(): ReactNode {
  */
 export function AccountScreen({ account }: { readonly account: AccountDto }): ReactNode {
 	const { t } = useTranslation();
+
+	usePageTitle(t("account.title"));
+
 	const session = useSession();
 	const task = useTask();
 	const [deleting, setDeleting] = useState(false);
@@ -181,6 +220,7 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 			<h1 className={styles["page-title"]}>{t("account.title")}</h1>
 			<Profile account={account} />
 			<PasswordChange />
+			<Install />
 			<section className={styles["section"]}>
 				<h2 className={styles["section-title"]}>{t("account.session")}</h2>
 				{task.trouble && !deleting ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}

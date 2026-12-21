@@ -8,6 +8,8 @@ describe("toRoute", () => {
 		["", { kind: "home" }],
 		["/account", { kind: "account" }],
 		["/account/", { kind: "account" }],
+		["/reset", { kind: "reset" }],
+		["/reset/extra", { kind: "not-found" }],
 		["/groups/abc", { kind: "group", groupId: "abc" }],
 		["/join/s3cret", { kind: "join", token: "s3cret" }],
 		["/join/a%20b", { kind: "join", token: "a b" }],

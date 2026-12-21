@@ -10,6 +10,7 @@ import { AuthScreen } from "./screens/auth";
 import { GroupScreen } from "./screens/group";
 import { GroupsScreen } from "./screens/groups";
 import { JoinScreen } from "./screens/join";
+import { ResetScreen } from "./screens/reset";
 import { Message, Shell } from "./screens/shell";
 
 /**
@@ -39,11 +40,16 @@ export function App(): ReactNode {
 		}
 
 		case "signed-out": {
-			return <AuthScreen invited={route.kind === "join"} />;
+			return route.kind === "reset" ? <ResetScreen /> : <AuthScreen invited={route.kind === "join"} />;
 		}
 
 		case "signed-in": {
 			const { account } = session.state;
+
+			// A mailed link works on a device that is signed in too, perhaps to another account.
+			if (route.kind === "reset") {
+				return <ResetScreen />;
+			}
 
 			return (
 				<OutboxProvider key={account.id} account={account}>
