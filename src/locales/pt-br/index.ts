@@ -40,6 +40,11 @@ export const ptBR: Catalog = {
 		"password-hint": "Pelo menos {minimum} caracteres. Algumas palavras funcionam bem.",
 		forgot: "Esqueceu sua senha?",
 	},
+	nav: {
+		label: "Principal",
+		groups: "Grupos",
+		account: "Conta",
+	},
 	account: {
 		"payment-alias": "Onde pagar você",
 		"payment-alias-hint": "Uma chave Pix, um alias ou uma conta. Quem tiver que pagar você nos seus grupos vê.",

@@ -2,6 +2,9 @@
 
 .shell {
 	display: grid;
+
+	// The violet bands are drawn past their boxes to reach both edges; nothing of them may widen the page.
+	overflow-x: clip;
 	grid-template-rows: auto auto minmax(0, 1fr);
 	min-height: var(--viewport-height);
 }
@@ -16,6 +19,12 @@
 	min-height: var(--control-height);
 	margin-inline: auto;
 	padding: var(--space-3) var(--space-4);
+	color: var(--color-on-brand);
+
+	// The bar is the head of the violet band a screen opens with, drawn to both edges of the window.
+	border-image: linear-gradient(var(--color-brand-edge) 0 0) fill 0 / 0 / 0 var(--viewport-width);
+
+	--color-focus: var(--color-on-brand);
 }
 
 .brand {
@@ -40,12 +49,12 @@
 	min-height: var(--control-height-small);
 	padding-inline: var(--space-3);
 	text-decoration: none;
-	color: var(--color-text);
+	color: inherit;
 	border-radius: var(--radius-full);
-	background-color: var(--color-fill);
+	background-color: var(--color-on-brand-fill);
 
 	&:hover {
-		background-color: var(--color-fill-strong);
+		background-color: var(--color-on-brand-fill-strong);
 	}
 
 	&:focus-visible {
@@ -70,15 +79,20 @@
 	max-width: var(--measure-wide);
 	margin-inline: auto;
 	padding: var(--space-3) var(--space-4);
-	color: var(--color-text);
-	background-color: var(--color-fill);
+	color: var(--color-on-brand);
+	border-image: linear-gradient(var(--color-brand-edge) 0 0) fill 0 / 0 / 0 var(--viewport-width);
 }
 
 .main {
 	width: 100%;
 	max-width: var(--measure-wide);
 	margin-inline: auto;
-	padding: var(--space-4) var(--space-4) var(--space-8);
+	padding: var(--space-4) var(--space-4) calc(var(--nav-clearance) + env(safe-area-inset-bottom));
+
+	// The page takes focus when the screen changes, so a reader starts at its top; it is not a control, so no ring.
+	&:focus {
+		outline: 0;
+	}
 }
 
 .message {
@@ -109,9 +123,50 @@
 	color: var(--color-text-muted);
 }
 
+// On a phone the two places of the app are tabs along the bottom, with room in the middle for a screen's main action.
+.nav {
+	position: fixed;
+	z-index: var(--layer-nav);
+	inset-block-end: 0;
+	inset-inline: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	min-height: var(--nav-height);
+	padding-block-end: env(safe-area-inset-bottom);
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-bar);
+}
+
+.tab {
+	@include api.caption;
+
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: var(--space-1);
+	min-width: 0;
+	font-weight: var(--font-weight-medium);
+	text-decoration: none;
+	border-radius: var(--radius-control);
+
+	&[aria-current="page"] {
+		font-weight: var(--font-weight-semibold);
+		color: var(--color-brand-text);
+	}
+}
+
 @media (width >= api.$breakpoint-tablet) {
 	.bar,
+	.update,
 	.main {
 		padding-inline: var(--space-6);
+	}
+
+	.main {
+		padding-block-end: var(--space-8);
+	}
+
+	.nav {
+		display: none;
 	}
 }

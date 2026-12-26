@@ -345,23 +345,25 @@ function tokenValues(token: string): string[] {
 
 describe("what a phone installs", () => {
 	test("wears the app's own colors", () => {
-		const [light, dark] = tokenValues("--color-surface");
+		const [page] = tokenValues("--color-surface");
+		const [light, dark] = tokenValues("--color-brand-edge");
 
 		const installed = z
 			.object({ background_color: z.string(), theme_color: z.string() })
 			.parse(JSON.parse(read("src/web/public/manifest.webmanifest")));
 
-		const page = read("src/web/index.html");
+		const document = read("src/web/index.html");
 
-		expect(installed).toEqual({ background_color: light, theme_color: light });
-		expect(page).toContain(`<meta name="theme-color" content="${light}" media="(prefers-color-scheme: light)" />`);
-		expect(page).toContain(`<meta name="theme-color" content="${dark}" media="(prefers-color-scheme: dark)" />`);
+		// The window's own bar takes the color of the app's bar under it; the splash takes the page's.
+		expect(installed).toEqual({ background_color: page, theme_color: light });
+		expect(document).toContain(`<meta name="theme-color" content="${light}" media="(prefers-color-scheme: light)" />`);
+		expect(document).toContain(`<meta name="theme-color" content="${dark}" media="(prefers-color-scheme: dark)" />`);
 
 		const script = read("scripts/make-icons.mjs").replaceAll(/0x([0-9a-f]{2}), 0x([0-9a-f]{2}), 0x([0-9a-f]{2})/gu, "#$1$2$3");
 
-		expect(script).toContain(`const ink = [${tokenValues("--color-ink")[0]}];`);
-		expect(script).toContain(`const paper = [${tokenValues("--color-on-ink")[0]}];`);
-		expect(script).toContain(`const muted = [${tokenValues("--color-text-muted")[1]}];`);
+		expect(script).toContain(`const ink = [${tokenValues("--color-brand")[0]}];`);
+		expect(script).toContain(`const paper = [${tokenValues("--color-brand-soft")[0]}];`);
+		expect(script).toContain(`const muted = [${tokenValues("--color-brand-text")[1]}];`);
 	});
 
 	test("has the icons the script draws, at every address the manifest and the page name", () => {

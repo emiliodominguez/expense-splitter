@@ -129,55 +129,63 @@ export function GroupsScreen({ account }: { readonly account: AccountDto }): Rea
 		<section className={styles["screen"]}>
 			<header className={styles["header"]}>
 				<h1 className={styles["title"]}>{t("groups.title")}</h1>
-				<Button
-					kind="primary"
-					icon="plus"
-					onPress={function open() {
-						setCreating(true);
-					}}
-				>
-					{t("groups.new")}
-				</Button>
-			</header>
-			{loaded.kind === "loading" ? <p className={styles["note"]}>{t("status.loading")}</p> : undefined}
-			{loaded.kind === "trouble" ? (
-				<div className={styles["stack"]}>
-					<Problem>{troubleMessage(t, loaded.trouble)}</Problem>
-					<Button icon="refresh" onPress={reload}>
-						{t("actions.retry")}
+				<span className={styles["main-action"]}>
+					<Button
+						kind="primary"
+						icon="plus"
+						onPress={function open() {
+							setCreating(true);
+						}}
+					>
+						{t("groups.new")}
 					</Button>
-				</div>
-			) : undefined}
-			{loaded.kind === "ready" && loaded.age === "saved" ? <output className={styles["notice"]}>{t("status.saved-copy")}</output> : undefined}
-			{loaded.kind === "ready" && loaded.value.groups.length === 0 ? (
-				<div className={styles["empty"]}>
-					<p className={styles["empty-title"]}>{t("groups.empty-title")}</p>
-					<p className={styles["note"]}>{t("groups.empty-body")}</p>
-				</div>
-			) : undefined}
-			{loaded.kind === "ready" && loaded.value.groups.length > 0 ? (
-				<ul className={styles["list"]}>
-					{loaded.value.groups.map(function toRow(group) {
-						return (
-							<li key={group.id}>
-								<Link to={groupPath(group.id)} className={styles["row"] ?? ""}>
-									<span className={styles["row-main"]}>
-										<span className={styles["row-name"]}>{group.name}</span>
-										<span className={styles["row-meta"]}>
-											{t("groups.meta", {
-												occasion: t(`occasions.${group.occasion}`),
-												people: t("groups.people", { count: group.memberCount }),
-											})}
+				</span>
+			</header>
+			<div className={styles["body"]}>
+				{loaded.kind === "loading" ? <p className={styles["note"]}>{t("status.loading")}</p> : undefined}
+				{loaded.kind === "trouble" ? (
+					<div className={styles["stack"]}>
+						<Problem>{troubleMessage(t, loaded.trouble)}</Problem>
+						<Button icon="refresh" onPress={reload}>
+							{t("actions.retry")}
+						</Button>
+					</div>
+				) : undefined}
+				{loaded.kind === "ready" && loaded.age === "saved" ? (
+					<output className={styles["notice"]}>{t("status.saved-copy")}</output>
+				) : undefined}
+				{loaded.kind === "ready" && loaded.value.groups.length === 0 ? (
+					<div className={styles["empty"]}>
+						<p className={styles["empty-title"]}>{t("groups.empty-title")}</p>
+						<p className={styles["note"]}>{t("groups.empty-body")}</p>
+					</div>
+				) : undefined}
+				{loaded.kind === "ready" && loaded.value.groups.length > 0 ? (
+					<ul className={styles["list"]}>
+						{loaded.value.groups.map(function toRow(group) {
+							return (
+								<li key={group.id}>
+									<Link to={groupPath(group.id)} className={styles["row"] ?? ""}>
+										<span className={styles["row-main"]}>
+											<span className={styles["row-name"]}>{group.name}</span>
+											<span className={styles["row-meta"]}>
+												{t("groups.meta", {
+													occasion: t(`occasions.${group.occasion}`),
+													people: t("groups.people", { count: group.memberCount }),
+												})}
+											</span>
 										</span>
-									</span>
-									<Standing amount={group.balance} currency={group.currency} who="you" />
-									<Icon name="chevron-right" />
-								</Link>
-							</li>
-						);
-					})}
-				</ul>
-			) : undefined}
+										<span className={styles["row-standing"]}>
+											<Standing amount={group.balance} currency={group.currency} who="you" />
+										</span>
+										<Icon name="chevron-right" />
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				) : undefined}
+			</div>
 			{creating ? (
 				<NewGroup
 					account={account}

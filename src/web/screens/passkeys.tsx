@@ -93,7 +93,7 @@ export function Passkeys(): ReactNode {
 			<p className={styles["note"]}>{t("passkeys.body")}</p>
 			{passkeys?.length === 0 ? <p className={styles["hint"]}>{t("passkeys.none")}</p> : undefined}
 			{passkeys && passkeys.length > 0 ? (
-				<ul className={styles["rows"]}>
+				<ul className={styles["rows"]} data-card="true">
 					{passkeys.map(function row(passkey) {
 						return (
 							<li key={passkey.id} className={styles["row"]}>

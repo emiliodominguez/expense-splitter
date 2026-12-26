@@ -11,9 +11,9 @@ How Amigastos looks and behaves. A change to the identity is recorded here in th
 
 ## Rules
 
-- Hairlines and flat fills. No rounded boxes outlined with colored borders.
-- Text and meaning colors keep a contrast of at least 4.5 to 1 on the surface and on both fills. Check a new color against all three before adding it.
-- Color only for meaning: good (owed to you, well within a budget), middling (close to a budget), bad (you owe, a problem, over a budget), and focus. A colored number always shows the number and a word or sign beside the color.
+- White cards on a gray page, set off by a soft shadow, with hairlines between the rows inside. No rounded boxes outlined with colored borders.
+- Text and meaning colors keep a contrast of at least 4.5 to 1 on the page, on a card and on both fills; white keeps it on every part of the violet band. Check a new color against all of them before adding it.
+- One brand color, violet, for the band a screen opens with, the main action and what is selected. Green, amber and red only for meaning: good (owed to you, well within a budget), middling (close to a budget), bad (you owe, a problem, over a budget). A colored number always shows the number and a word or sign beside the color. On the violet band the balance is white, and its word says which way it goes.
 - Custom controls: a select is a button plus listbox enhancing a hidden native select; checkboxes and radios are drawn with `appearance: none`.
 - Icons, checks, carets and separators are SVG.
 - Amounts use tabular figures so columns align.
@@ -24,10 +24,11 @@ How Amigastos looks and behaves. A change to the identity is recorded here in th
 
 ## Identity
 
-- **Type.** Fraunces (variable, self-hosted) for the things that carry feeling: the app's name, headings and the big balance. The system interface font for everything else, so forms and lists read as native. Two families, no more.
-- **Palette.** Warm paper neutrals: a surface, two fills and a hairline. Buttons are ink on paper (and paper on ink in the dark), never a brand color. Green, amber and red appear only on amounts, a budget and problems.
-- **Shape.** Flat fills with a small radius on controls. Lists are separated by hairlines. Nothing has a shadow except what floats over the page.
-- **Layout.** One column on a phone, with the group's sections behind a segmented control. From 1024 px the three sections (activity, balances, people) sit side by side.
+- **Type.** Inter (variable, self-hosted) for everything: bold and tight for the app's name, headings and the big balance, regular for the rest. One family.
+- **Palette.** A cool gray page, white cards, and one violet. The violet runs as a gradient band across the top of every signed-in screen, holding the screen's title and, in a group, the balance. The main action is filled with it; other buttons are a pale tint of it. Green, amber and red appear only on amounts, a budget and problems.
+- **Shape.** Generous radii: cards, fields and buttons are rounded, segmented controls are pills. Cards and fields carry a soft shadow; the main action casts a violet one.
+- **Layout.** One column on a phone: the violet band, then the page rising over its foot with rounded shoulders, with the group's sections behind a segmented control. From 1024 px the activity sits beside a column that shows the balances or the people.
+- **One thumb, literally.** On a phone the app's two places, groups and account, are tabs along the bottom, and a screen's main action (add an expense, new group) is a round violet button floating over the middle of them. From 768 px the tabs are gone and the action is an ordinary button on the band.
 - **Tasks open in sheets.** Adding an expense, recording a payment and editing a person rise from the bottom on a phone and sit centered on larger screens. They are native modal dialogs: Escape and a press outside dismiss them.
 - **Without signal, say so once and keep working.** A screen showing the device's saved copy carries one quiet notice. What was added without signal sits at the top of the activity as waiting, never mixed into the balances, and a refusal is shown in red with its reason and a way to discard it.
 - **Another currency is one more field, not another mode.** Picking a currency beside the amount brings up the rate, with the group's last one filled in; under it the form says what the expense cost the group. Lists show what was paid in its own currency as a detail, and the group's currency as the amount.

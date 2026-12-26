@@ -32,12 +32,8 @@
 	padding-inline: var(--space-3);
 	border: 0;
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill);
-	transition: background-color var(--duration-fast) var(--easing-out);
-
-	&:hover {
-		background-color: var(--color-fill-strong);
-	}
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-control);
 
 	&:focus-visible {
 		@include api.focus-ring;

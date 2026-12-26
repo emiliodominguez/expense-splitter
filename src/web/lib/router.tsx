@@ -153,6 +153,7 @@ export function useRoute(): Route {
  * @param props.to - Where it leads.
  * @param props.className - Its style.
  * @param props.label - What a screen reader calls it, when its content is not text.
+ * @param props.current - Whether it leads to where the person already is.
  * @param props.children - Its content.
  * @returns The link.
  */
@@ -160,11 +161,13 @@ export function Link({
 	to,
 	className,
 	label,
+	current = false,
 	children,
 }: {
 	readonly to: string;
 	readonly className?: string;
 	readonly label?: string;
+	readonly current?: boolean;
 	readonly children: ReactNode;
 }): ReactNode {
 	return (
@@ -172,6 +175,7 @@ export function Link({
 			href={to}
 			className={className}
 			aria-label={label}
+			aria-current={current ? "page" : undefined}
 			onClick={function follow(event: MouseEvent) {
 				if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
 					event.preventDefault();

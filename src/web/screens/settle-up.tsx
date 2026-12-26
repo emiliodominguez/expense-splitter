@@ -40,7 +40,7 @@ function TransferRow({
 	return (
 		<li className={styles["transfer"]}>
 			<span className={styles["row-main"]}>
-				<span className={styles["row-name"]}>
+				<span className={styles["row-title"]}>
 					{t("group.transfer", { from: memberName(group, transfer.from), to: memberName(group, transfer.to) })}
 				</span>
 				<span className={styles["row-meta"]}>

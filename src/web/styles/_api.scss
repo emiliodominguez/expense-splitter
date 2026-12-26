@@ -1,4 +1,5 @@
 // What SCSS Modules may use. It emits no CSS: tokens and reset are loaded once, by global.scss.
+@use "breakpoints";
 @forward "breakpoints";
 
 /// Label role: short field labels, column headers and compact navigation.
@@ -20,7 +21,7 @@
 /// Heading role in the display face.
 @mixin heading {
 	font-family: var(--font-display);
-	font-weight: var(--font-weight-semibold);
+	font-weight: var(--font-weight-bold);
 	line-height: var(--line-height-tight);
 	letter-spacing: var(--letter-spacing-heading);
 	text-wrap: balance;
@@ -75,4 +76,77 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/// The violet band a signed-in screen opens with. It runs edge to edge whatever the page's width, and what is on it
+/// is white. It starts in the color the bar above ends in, so the two read as one.
+@mixin hero {
+	margin-block-start: var(--page-pull);
+	padding-block: var(--space-3) var(--space-6);
+	color: var(--color-on-brand);
+
+	// A border image may be drawn past the box without widening the page, which is what carries the band to both edges.
+	border-image: var(--gradient-brand) fill 0 / 0 / 0 var(--viewport-width);
+
+	--color-focus: var(--color-on-brand);
+
+	@media (width < breakpoints.$breakpoint-tablet) {
+		padding-block-end: calc(var(--space-5) + var(--hero-overlap));
+	}
+}
+
+/// What follows the band. On a phone it rises over the band's foot with rounded shoulders, like a sheet of the page.
+@mixin under-hero {
+	display: grid;
+	gap: var(--space-5);
+	min-width: 0;
+	padding-block-start: var(--space-5);
+
+	@media (width < breakpoints.$breakpoint-tablet) {
+		margin-block-start: var(--hero-pull);
+		margin-inline: var(--page-pull);
+		padding-inline: var(--space-4);
+		background-color: var(--color-surface);
+		border-start-end-radius: var(--radius-sheet);
+		border-start-start-radius: var(--radius-sheet);
+	}
+}
+
+/// A white card on the page: what holds a list.
+@mixin card {
+	border-radius: var(--radius-card);
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-card);
+}
+
+/// A screen's main action. On a phone it floats over the middle of the tabs as a round button showing only its
+/// icon; from a tablet up it is an ordinary button where it stands.
+@mixin floating-action {
+	display: contents;
+
+	@media (width < breakpoints.$breakpoint-tablet) {
+		position: fixed;
+		z-index: var(--layer-fab);
+		inset-block-end: calc(var(--fab-lift) + env(safe-area-inset-bottom));
+		inset-inline-start: var(--half);
+		display: block;
+		translate: var(--center-shift) 0;
+
+		> button {
+			width: var(--fab-size);
+			height: var(--fab-size);
+			padding-inline: 0;
+			color: var(--color-on-brand);
+			border-radius: var(--radius-full);
+			background-color: var(--color-brand);
+			background-image: var(--gradient-brand);
+			box-shadow:
+				0 0 0 var(--fab-ring) var(--color-card),
+				var(--shadow-float);
+		}
+
+		> button > span {
+			@include visually-hidden;
+		}
+	}
 }

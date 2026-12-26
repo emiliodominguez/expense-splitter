@@ -37,12 +37,8 @@
 	min-height: var(--control-height);
 	padding-inline: var(--space-3);
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill);
-	transition: background-color var(--duration-fast) var(--easing-out);
-
-	&:hover {
-		background-color: var(--color-fill-strong);
-	}
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-control);
 }
 
 .value {
@@ -58,7 +54,9 @@
 	margin-block-start: var(--space-1);
 	padding: var(--space-1);
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill-strong);
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-card), var(--shadow-control);
+	scroll-margin-block-end: var(--space-4);
 
 	&[hidden] {
 		display: none;
@@ -76,7 +74,8 @@
 	cursor: pointer;
 
 	&[data-active="true"] {
-		background-color: var(--color-surface);
+		color: var(--color-brand-text);
+		background-color: var(--color-brand-soft);
 	}
 
 	&[aria-selected="true"] {

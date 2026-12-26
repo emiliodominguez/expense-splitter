@@ -63,14 +63,14 @@ describe("addressesIn", () => {
 
 	test("finds the fonts and images a stylesheet names, however they are quoted", () => {
 		const sheet = [
-			"@font-face{src:url(/assets/fraunces-latin.woff2) format('woff2')}",
+			"@font-face{src:url(/assets/inter-latin.woff2) format('woff2')}",
 			'.a{mask-image:url("/assets/check-mask.svg")}',
 			".b{background-image:url('/assets/paper.webp')}",
 			".c{background-image:url(data:image/png;base64,AAAA)}",
 			".d{background-image:url(https://elsewhere.test/x.png)}",
 		].join("");
 
-		expect(addressesIn(sheet)).toEqual(["/assets/fraunces-latin.woff2", "/assets/check-mask.svg", "/assets/paper.webp"]);
+		expect(addressesIn(sheet)).toEqual(["/assets/inter-latin.woff2", "/assets/check-mask.svg", "/assets/paper.webp"]);
 	});
 
 	test("only a stylesheet is read for more", () => {

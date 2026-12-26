@@ -5,6 +5,7 @@ import styles from "./icon.module.scss";
 // One path per icon, drawn on a 24-unit grid with round strokes.
 const paths = {
 	plus: "M12 5v14M5 12h14",
+	home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z",
 	check: "M5 12.5l4.5 4.5L19 7.5",
 	close: "M6 6l12 12M18 6L6 18",
 	"chevron-down": "M6 9l6 6 6-6",

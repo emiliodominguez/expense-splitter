@@ -1,38 +1,61 @@
-// Color tokens. Warm paper neutrals carry the interface; color is reserved for meaning (good, middling, bad) and focus.
+// Color tokens. A cool gray page with white cards on it, and one violet that carries the header and the main action.
+// Green, amber and red are kept for meaning (good, middling, bad).
 :root {
 	color-scheme: light dark;
 
-	--color-surface: #fbfaf7;
-	--color-fill: #f1eee7;
-	--color-fill-strong: #e6e1d6;
-	--color-hairline: #ddd7ca;
-	--color-text: #1c1a17;
-	--color-text-muted: #67625a;
-	--color-ink: #1c1a17;
-	--color-on-ink: #fbfaf7;
-	--color-good: #167047;
+	--color-surface: #f2f3f7;
+	--color-card: #fff;
+	--color-fill: #e8eaf2;
+	--color-fill-strong: #dcdfea;
+	--color-hairline: #e4e6ee;
+	--color-text: #14151f;
+	--color-text-muted: #5b6076;
+	--color-brand: #5b52e6;
+	--color-brand-edge: #655cee;
+	--color-brand-text: #4a41d4;
+	--color-brand-soft: #eceafd;
+	--color-brand-soft-strong: #dfdcfb;
+	--color-on-brand: #fff;
+	--color-on-brand-text: #4a41d4;
+	--color-on-brand-fill: rgb(255 255 255 / 16%);
+	--color-on-brand-fill-strong: rgb(255 255 255 / 28%);
+	--gradient-brand: linear-gradient(180deg, #655cee, #4c43d6);
+	--color-good: #12784a;
 	--color-middling: #8a5a00;
-	--color-bad: #b9302a;
-	--color-bad-fill: #f8e7e4;
-	--color-focus: #3451c6;
-	--color-scrim: rgb(28 26 23 / 45%);
+	--color-bad: #c02a25;
+	--color-bad-fill: #fbe9e7;
+	--color-focus: #4a41d4;
+	--color-scrim: rgb(20 21 31 / 45%);
+	--shadow-card: 0 1px 2px rgb(20 21 31 / 4%), 0 8px 24px rgb(20 21 31 / 6%);
+	--shadow-control: 0 1px 2px rgb(20 21 31 / 8%);
+	--shadow-float: 0 10px 24px rgb(76 67 214 / 35%);
+	--shadow-bar: 0 -1px 0 rgb(20 21 31 / 4%), 0 -8px 24px rgb(20 21 31 / 6%);
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--color-surface: #151412;
-		--color-fill: #211f1c;
-		--color-fill-strong: #2d2a26;
-		--color-hairline: #38342f;
-		--color-text: #f2efe9;
-		--color-text-muted: #a49e93;
-		--color-ink: #f2efe9;
-		--color-on-ink: #151412;
+		--color-surface: #0f1017;
+		--color-card: #1a1b27;
+		--color-fill: #262838;
+		--color-fill-strong: #32354a;
+		--color-hairline: #2a2c3c;
+		--color-text: #f1f2f8;
+		--color-text-muted: #a4a8be;
+		--color-brand: #655cee;
+		--color-brand-edge: #5a51e0;
+		--color-brand-text: #b3aeff;
+		--color-brand-soft: #26264a;
+		--color-brand-soft-strong: #303060;
+		--gradient-brand: linear-gradient(180deg, #5a51e0, #3f37b8);
 		--color-good: #5ccb8f;
 		--color-middling: #e0b050;
 		--color-bad: #f27c73;
-		--color-bad-fill: #331c1a;
-		--color-focus: #93a6ff;
+		--color-bad-fill: #33191c;
+		--color-focus: #b3aeff;
 		--color-scrim: rgb(0 0 0 / 60%);
+		--shadow-card: 0 0 0 transparent;
+		--shadow-control: 0 1px 2px rgb(0 0 0 / 40%);
+		--shadow-float: 0 10px 24px rgb(0 0 0 / 50%);
+		--shadow-bar: 0 -1px 0 rgb(255 255 255 / 6%);
 	}
 }

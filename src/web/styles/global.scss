@@ -1,4 +1,4 @@
-@use "@fontsource-variable/fraunces/wght.css";
+@use "@fontsource-variable/inter/wght.css";
 @use "tokens/color";
 @use "tokens/scale";
 @use "reset";
@@ -6,7 +6,7 @@
 
 a {
 	text-underline-offset: var(--underline-offset);
-	color: inherit;
+	color: var(--color-brand-text);
 	border-radius: var(--radius-control);
 
 	&:focus-visible {

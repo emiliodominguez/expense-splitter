@@ -2,12 +2,21 @@
 
 .screen {
 	display: grid;
-	gap: var(--space-5);
 	max-width: var(--measure);
 	margin-inline: auto;
 }
 
+.body {
+	@include api.under-hero;
+}
+
+.main-action {
+	@include api.floating-action;
+}
+
 .header {
+	@include api.hero;
+
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -30,7 +39,7 @@
 	text-wrap: pretty;
 	color: var(--color-text);
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill);
+	background-color: var(--color-card);
 }
 
 .note {
@@ -50,9 +59,11 @@
 }
 
 .empty {
+	@include api.card;
+
 	display: grid;
 	gap: var(--space-2);
-	padding-block: var(--space-6);
+	padding: var(--space-6) var(--space-5);
 }
 
 .empty-title {
@@ -62,18 +73,30 @@
 }
 
 .list {
+	@include api.card;
+
 	display: grid;
+	padding-inline: var(--space-4);
+
+	> li:last-child > .row {
+		border-block-end: 0;
+	}
 }
 
+// On a narrow screen where the group stands goes under its name, so the name keeps the width.
 .row {
-	display: flex;
+	display: grid;
 	align-items: center;
-	gap: var(--space-3);
+	gap: var(--space-1) var(--space-3);
 	min-height: var(--control-height);
 	padding-block: var(--space-4);
 	text-decoration: none;
 	color: inherit;
+
+	// A link's corners are rounded for its focus ring; a hairline under a row is straight.
+	border-radius: 0;
 	border-block-end: var(--hairline) solid var(--color-hairline);
+	grid-template: "main open" auto "standing open" auto / minmax(0, 1fr) auto;
 
 	&:focus-visible {
 		@include api.focus-ring;
@@ -86,18 +109,44 @@
 
 .row-main {
 	display: grid;
-	flex: 1;
 	gap: var(--space-1);
 	min-width: 0;
+	grid-area: main;
 }
 
 .row-name {
-	@include api.truncate;
-
 	font-size: var(--font-size-lead);
 	font-weight: var(--font-weight-medium);
+	overflow-wrap: anywhere;
 }
 
 .row-meta {
 	@include api.caption;
+}
+
+.row-standing {
+	display: flex;
+	grid-area: standing;
+}
+
+.row > svg {
+	grid-area: open;
+}
+
+@media (width >= api.$breakpoint-tablet) {
+	.row {
+		gap: var(--space-3);
+		grid-template: "main standing open" auto / minmax(0, 1fr) auto auto;
+	}
+}
+
+// Where the main action is an ordinary button on the band, it is white with the band's color for its words.
+@media (width >= api.$breakpoint-tablet) {
+	.header button[data-kind="primary"],
+	.header button[data-kind="primary"]:hover:not(:disabled) {
+		color: var(--color-on-brand-text);
+		background-color: var(--color-on-brand);
+		background-image: none;
+		box-shadow: none;
+	}
 }

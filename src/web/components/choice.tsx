@@ -28,7 +28,7 @@ export function Segmented<Value extends string>({
 	const name = useId();
 
 	return (
-		<div className={styles["segmented"]} role="radiogroup" aria-label={label}>
+		<div className={styles["segmented"]} role="radiogroup" aria-label={label} data-count={options.length}>
 			{options.map(function toSegment(option) {
 				return (
 					<label key={option.value} className={styles["segment"]}>

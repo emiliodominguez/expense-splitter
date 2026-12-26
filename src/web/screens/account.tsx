@@ -265,7 +265,7 @@ function Install(): ReactNode {
 			{way === "menu" ? <p className={styles["hint"]}>{t("install.other")}</p> : undefined}
 			{way === "prompt" ? (
 				<div className={styles["actions"]}>
-					<Button kind="primary" icon="download" onPress={askToInstall}>
+					<Button icon="download" onPress={askToInstall}>
 						{t("install.action")}
 					</Button>
 				</div>
@@ -323,7 +323,6 @@ function Notifications(): ReactNode {
 			{state === "off" || state === "failed" ? (
 				<div className={styles["actions"]}>
 					<Button
-						kind="primary"
 						busy={busy}
 						onPress={function turnOn() {
 							turn(turnOnNotifications);
@@ -383,75 +382,81 @@ export function AccountScreen({ account }: { readonly account: AccountDto }): Re
 	}
 
 	return (
-		<div className={styles["narrow"]}>
-			<h1 className={styles["page-title"]}>{t("account.title")}</h1>
-			<Picture account={account} />
-			<Profile account={account} />
-			<PasswordChange />
-			<Passkeys />
-			<Install />
-			<Notifications />
-			<section className={styles["section"]}>
-				<h2 className={styles["section-title"]}>{t("account.session")}</h2>
-				{task.trouble && !deleting ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
-				<div className={styles["actions"]}>
-					<Button
-						busy={task.busy && !deleting}
-						onPress={function signOut() {
-							task.run(async function ask() {
-								// Whoever uses this device next is not told what this account's groups are up to.
-								await turnOffNotifications();
+		<div className={styles["page"]}>
+			<header className={styles["page-hero"]}>
+				<h1 className={styles["page-title"]}>{t("account.title")}</h1>
+			</header>
+			<div className={styles["page-body"]}>
+				<div className={styles["narrow"]}>
+					<Picture account={account} />
+					<Profile account={account} />
+					<PasswordChange />
+					<Passkeys />
+					<Install />
+					<Notifications />
+					<section className={styles["section"]}>
+						<h2 className={styles["section-title"]}>{t("account.session")}</h2>
+						{task.trouble && !deleting ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+						<div className={styles["actions"]}>
+							<Button
+								busy={task.busy && !deleting}
+								onPress={function signOut() {
+									task.run(async function ask() {
+										// Whoever uses this device next is not told what this account's groups are up to.
+										await turnOffNotifications();
 
-								return call("accounts/sign-out", {});
-							}, leave);
-						}}
-					>
-						{t("account.sign-out")}
-					</Button>
-					<Button
-						kind="danger"
-						icon="trash"
-						onPress={function confirm() {
-							setDeleting(true);
-						}}
-					>
-						{t("account.delete")}
-					</Button>
+										return call("accounts/sign-out", {});
+									}, leave);
+								}}
+							>
+								{t("account.sign-out")}
+							</Button>
+							<Button
+								kind="danger"
+								icon="trash"
+								onPress={function confirm() {
+									setDeleting(true);
+								}}
+							>
+								{t("account.delete")}
+							</Button>
+						</div>
+					</section>
+					{deleting ? (
+						<Sheet
+							title={t("account.delete-title")}
+							onClose={function close() {
+								setDeleting(false);
+							}}
+						>
+							<form
+								className={styles["form"]}
+								onSubmit={function submit(event) {
+									event.preventDefault();
+
+									task.run(function ask() {
+										return call("accounts/delete", { password });
+									}, leaveForGood);
+								}}
+							>
+								<p className={styles["note"]}>{t("account.delete-body")}</p>
+								<TextField
+									label={t("auth.password")}
+									value={password}
+									onChange={setPassword}
+									type="password"
+									autoComplete="current-password"
+									required
+								/>
+								{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
+								<Button kind="danger" type="submit" icon="trash" busy={task.busy} wide>
+									{t("account.delete")}
+								</Button>
+							</form>
+						</Sheet>
+					) : undefined}
 				</div>
-			</section>
-			{deleting ? (
-				<Sheet
-					title={t("account.delete-title")}
-					onClose={function close() {
-						setDeleting(false);
-					}}
-				>
-					<form
-						className={styles["form"]}
-						onSubmit={function submit(event) {
-							event.preventDefault();
-
-							task.run(function ask() {
-								return call("accounts/delete", { password });
-							}, leaveForGood);
-						}}
-					>
-						<p className={styles["note"]}>{t("account.delete-body")}</p>
-						<TextField
-							label={t("auth.password")}
-							value={password}
-							onChange={setPassword}
-							type="password"
-							autoComplete="current-password"
-							required
-						/>
-						{task.trouble ? <Problem>{troubleMessage(t, task.trouble)}</Problem> : undefined}
-						<Button kind="danger" type="submit" icon="trash" busy={task.busy} wide>
-							{t("account.delete")}
-						</Button>
-					</form>
-				</Sheet>
-			) : undefined}
+			</div>
 		</div>
 	);
 }

@@ -8,6 +8,7 @@
 
 .pair {
 	display: grid;
+	align-items: start;
 	gap: var(--space-4);
 }
 
@@ -29,6 +30,17 @@
 
 .rows {
 	display: grid;
+
+	// A list that stands on the page, not in a form, is a card.
+	&[data-card="true"] {
+		@include api.card;
+
+		padding-inline: var(--space-4);
+
+		> .row:last-child {
+			border-block-end: 0;
+		}
+	}
 }
 
 .row {
@@ -67,6 +79,7 @@
 .bill-line {
 	position: relative;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	gap: var(--space-3);
 	min-width: 0;
 	padding-block: var(--space-4);
@@ -76,6 +89,7 @@
 .bill-what {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) var(--entry-width);
+	grid-column: 1 / -1;
 	gap: var(--space-3);
 	min-width: 0;
 }
@@ -87,9 +101,9 @@
 	min-width: 0;
 }
 
+// Taking a line off sits beside who had it, at the foot of the line.
 .bill-remove {
-	display: flex;
-	justify-content: end;
+	align-self: end;
 }
 
 .hint {
@@ -130,6 +144,21 @@
 	font-size: var(--font-size-title);
 }
 
+// One part of a longer section, standing apart from the part before it.
+.subsection {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 0;
+	margin-block-start: var(--space-4);
+	padding-block-start: var(--space-5);
+	border-block-start: var(--hairline) solid var(--color-hairline);
+}
+
+.subsection-title {
+	font-size: var(--font-size-lead);
+	font-weight: var(--font-weight-medium);
+}
+
 // A person's picture with what can be done about it beside it.
 .picture-row {
 	display: flex;
@@ -156,6 +185,26 @@
 	color: var(--color-text-muted);
 }
 
+// A screen that opens with the violet band holding only its title.
+.page {
+	display: grid;
+	min-width: 0;
+}
+
+.page-hero {
+	@include api.hero;
+
+	> .page-title {
+		width: 100%;
+		max-width: var(--measure-narrow);
+		margin-inline: auto;
+	}
+}
+
+.page-body {
+	@include api.under-hero;
+}
+
 .narrow {
 	display: grid;
 	gap: var(--space-6);
@@ -178,7 +227,8 @@
 	overflow-wrap: anywhere;
 	color: var(--color-text);
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill);
+	background-color: var(--color-card);
+	box-shadow: var(--shadow-control);
 	user-select: all;
 }
 

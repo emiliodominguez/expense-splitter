@@ -82,6 +82,16 @@ export function Select<Value extends string>({
 	);
 
 	useEffect(
+		function revealList() {
+			if (open) {
+				// The list can open past the foot of what is on screen, in a sheet above all: bring all of it into view.
+				list.current?.scrollIntoView({ block: "nearest" });
+			}
+		},
+		[open],
+	);
+
+	useEffect(
 		function revealActive() {
 			if (open) {
 				list.current?.children[active]?.scrollIntoView({ block: "nearest" });

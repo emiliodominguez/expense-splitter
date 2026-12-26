@@ -5,10 +5,10 @@ import { deflateSync } from "node:zlib";
 
 const folder = new URL("../src/web/public/", import.meta.url);
 
-// The app's own ink, paper and muted tones, as in src/web/styles/tokens/_color.scss.
-const ink = [0x1c, 0x1a, 0x17];
-const paper = [0xfb, 0xfa, 0xf7];
-const muted = [0xa4, 0x9e, 0x93];
+// The app's violet, its pale tint and its light violet, as in src/web/styles/tokens/_color.scss.
+const ink = [0x5b, 0x52, 0xe6];
+const paper = [0xec, 0xea, 0xfd];
+const muted = [0xb3, 0xae, 0xff];
 
 // The mark in units of the icon's side. It stays inside the middle four fifths, so a phone may crop the corners.
 const radius = 0.2;

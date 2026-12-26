@@ -8,8 +8,8 @@
 	"lang": "es-AR",
 	"categories": ["finance", "productivity"],
 	"prefer_related_applications": false,
-	"background_color": "#fbfaf7",
-	"theme_color": "#fbfaf7",
+	"background_color": "#f2f3f7",
+	"theme_color": "#655cee",
 	"icons": [
 		{
 			"src": "/icon-192.png",

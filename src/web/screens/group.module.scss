@@ -2,8 +2,11 @@
 
 .screen {
 	display: grid;
-	gap: var(--space-5);
 	min-width: 0;
+}
+
+.body {
+	@include api.under-hero;
 }
 
 .stack {
@@ -23,7 +26,7 @@
 	text-wrap: pretty;
 	color: var(--color-text);
 	border-radius: var(--radius-control);
-	background-color: var(--color-fill);
+	background-color: var(--color-card);
 }
 
 .note {
@@ -32,6 +35,8 @@
 }
 
 .header {
+	@include api.hero;
+
 	display: grid;
 	gap: var(--space-3);
 	min-width: 0;
@@ -46,9 +51,10 @@
 	gap: var(--space-1);
 	min-height: var(--control-height-small);
 	text-decoration: none;
+	color: inherit;
 
 	&:hover {
-		color: var(--color-text);
+		text-decoration: underline;
 	}
 
 	&:focus-visible {
@@ -67,14 +73,6 @@
 	display: grid;
 	gap: var(--space-1);
 	padding-block: var(--space-3);
-
-	&[data-direction="owed"] {
-		color: var(--color-good);
-	}
-
-	&[data-direction="owes"] {
-		color: var(--color-bad);
-	}
 }
 
 .hero-word {
@@ -101,6 +99,20 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--space-3);
+
+	// On the violet band a button is a veil of white, not a tint of the band's own color.
+	button[data-kind="quiet"] {
+		color: var(--color-on-brand);
+		background-color: var(--color-on-brand-fill);
+	}
+
+	button[data-kind="quiet"]:hover:not(:disabled) {
+		background-color: var(--color-on-brand-fill-strong);
+	}
+}
+
+.main-action {
+	@include api.floating-action;
 }
 
 .columns {
@@ -135,8 +147,21 @@
 }
 
 .list {
+	@include api.card;
+
 	display: grid;
 	min-width: 0;
+	padding-inline: var(--space-4);
+
+	&:empty {
+		display: none;
+	}
+
+	// The card's own edge closes the list; the last entry needs no line under it.
+	> li:last-child,
+	> li:last-child > .row {
+		border-block-end: 0;
+	}
 }
 
 .row {
@@ -150,7 +175,7 @@
 	padding-block: var(--space-3);
 	border-block-end: var(--hairline) solid var(--color-hairline);
 
-	&:hover .row-name {
+	&:hover .row-title {
 		text-decoration: underline;
 	}
 }
@@ -207,6 +232,13 @@
 	font-weight: var(--font-weight-medium);
 }
 
+// What an entry is called: read whole, on as many lines as it takes.
+.row-title {
+	min-width: 0;
+	font-weight: var(--font-weight-medium);
+	overflow-wrap: anywhere;
+}
+
 .row-meta {
 	@include api.caption;
 	@include api.truncate;
@@ -233,23 +265,66 @@
 	font-weight: var(--font-weight-medium);
 }
 
+// On a wide screen the activity is always there, with a column beside it that shows the balances or the people.
+.side-tabs {
+	display: none;
+}
+
+// On the narrowest phones an entry's amounts go under its words, side by side, so the words keep the width.
+@media (width < api.$breakpoint-phone) {
+	.list {
+		padding-inline: var(--space-3);
+	}
+
+	.row {
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.row-main {
+		flex: none;
+		width: 100%;
+	}
+
+	.row-side {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-1) var(--space-3);
+		width: 100%;
+	}
+}
+
+// Where the main action is an ordinary button on the band, it is white with the band's color for its words.
+@media (width >= api.$breakpoint-tablet) {
+	.actions button[data-kind="primary"],
+	.actions button[data-kind="primary"]:hover:not(:disabled) {
+		color: var(--color-on-brand-text);
+		background-color: var(--color-on-brand);
+		background-image: none;
+		box-shadow: none;
+	}
+}
+
 @media (width >= api.$breakpoint-laptop) {
 	.tabs {
 		display: none;
 	}
 
+	.side-tabs {
+		display: block;
+		grid-area: tabs;
+	}
+
 	.columns {
-		grid-template-columns: minmax(0, 1fr) var(--column-side);
-		grid-template-areas:
-			"activity balances"
-			"activity people";
 		align-items: start;
-		column-gap: var(--space-8);
+		gap: var(--space-4) var(--space-8);
+		grid-template: "activity tabs" auto "activity side" 1fr / minmax(0, 1fr) var(--column-side);
 	}
 
 	.columns > .activity,
-	.columns > .balances,
-	.columns > .people {
+	[data-view="activity"] > .balances {
 		display: grid;
 	}
 
@@ -257,21 +332,22 @@
 		grid-area: activity;
 	}
 
-	.balances {
-		grid-area: balances;
-	}
-
+	.balances,
 	.people {
-		grid-area: people;
+		grid-area: side;
 	}
 
-	.section-title {
+	.activity > .section-title {
 		@include api.heading;
 
 		position: static;
 		overflow: visible;
+		align-content: center;
 		width: auto;
 		height: auto;
+
+		// As tall as the tabs beside it, so the two columns start level.
+		min-height: var(--control-height);
 		font-size: var(--font-size-title);
 		clip-path: none;
 	}

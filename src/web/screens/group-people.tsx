@@ -182,7 +182,7 @@ export function GroupPeople({ group, onChanged }: { readonly group: GroupDto; re
 
 	return (
 		<div className={styles["form"]}>
-			<ul className={styles["rows"]}>
+			<ul className={styles["rows"]} data-card="true">
 				{group.members.map(function toRow(member) {
 					return (
 						<li key={member.id} className={styles["row"]}>
@@ -218,18 +218,12 @@ export function GroupPeople({ group, onChanged }: { readonly group: GroupDto; re
 					);
 				}}
 			>
-				<TextField
-					label={t("people.add")}
-					value={newName}
-					onChange={setNewName}
-					hint={t("people.add-hint")}
-					required
-					maxLength={limits.nameMaxLength}
-				/>
+				<TextField label={t("people.add")} value={newName} onChange={setNewName} required maxLength={limits.nameMaxLength} />
 				<Button type="submit" icon="plus" label={t("people.add")} busy={task.busy} />
 			</form>
-			<section className={styles["section"]}>
-				<h3 className={styles["legend"]}>{t("invite.title")}</h3>
+			<p className={styles["hint"]}>{t("people.add-hint")}</p>
+			<section className={styles["subsection"]}>
+				<h3 className={styles["subsection-title"]}>{t("invite.title")}</h3>
 				<p className={styles["note"]}>{t("invite.body")}</p>
 				<p className={styles["link"]}>{link}</p>
 				<div className={styles["actions"]}>
@@ -265,8 +259,8 @@ export function GroupPeople({ group, onChanged }: { readonly group: GroupDto; re
 				</div>
 			</section>
 			<ImportSection group={group} onChanged={onChanged} />
-			<section className={styles["section"]}>
-				<h3 className={styles["legend"]}>{t("group.settings")}</h3>
+			<section className={styles["subsection"]}>
+				<h3 className={styles["subsection-title"]}>{t("group.settings")}</h3>
 				<form
 					className={styles["form"]}
 					onSubmit={function submit(event) {

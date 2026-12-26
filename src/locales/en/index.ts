@@ -38,6 +38,11 @@ export const en = {
 		"password-hint": "At least {minimum} characters. A few words work well.",
 		forgot: "Forgot your password?",
 	},
+	nav: {
+		label: "Main",
+		groups: "Groups",
+		account: "Account",
+	},
 	account: {
 		"payment-alias": "Where to pay you",
 		"payment-alias-hint": "A bank alias, CVU or key. Someone in your groups sees it when they have to pay you.",

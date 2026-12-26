@@ -193,15 +193,17 @@ export function GroupScreen({ accountId, groupId }: { readonly accountId: string
 					)}
 				</div>
 				<div className={styles["actions"]}>
-					<Button
-						kind="primary"
-						icon="plus"
-						onPress={function add() {
-							setOpen({ kind: "expense", expense: undefined });
-						}}
-					>
-						{t("expense.new")}
-					</Button>
+					<span className={styles["main-action"]}>
+						<Button
+							kind="primary"
+							icon="plus"
+							onPress={function add() {
+								setOpen({ kind: "expense", expense: undefined });
+							}}
+						>
+							{t("expense.new")}
+						</Button>
+					</span>
 					<Button
 						icon="handshake"
 						disabled={group.members.length < 2}
@@ -213,134 +215,150 @@ export function GroupScreen({ accountId, groupId }: { readonly accountId: string
 					</Button>
 				</div>
 			</header>
-			{loaded.age === "saved" ? <output className={styles["notice"]}>{t("status.saved-copy")}</output> : undefined}
-			<div className={styles["tabs"]}>
-				<Segmented<View>
-					label={t("group.views")}
-					value={view}
-					options={[
-						{ value: "activity", text: t("group.activity") },
-						{ value: "balances", text: t("group.balances") },
-						{ value: "people", text: t("group.people") },
-					]}
-					onChange={setView}
-				/>
-			</div>
-			<div className={styles["columns"]} data-view={view}>
-				<section className={styles["activity"]} aria-labelledby="group-activity">
-					<h2 id="group-activity" className={styles["section-title"]}>
-						{t("group.activity")}
-					</h2>
-					<PendingList group={group} />
-					{activity.length === 0 ? <p className={styles["note"]}>{t("group.activity-empty")}</p> : undefined}
-					<ul className={styles["list"]}>
-						{activity.map(function toRow(entry) {
-							if (entry.kind === "payment") {
-								const { payment } = entry;
+			<div className={styles["body"]}>
+				{loaded.age === "saved" ? <output className={styles["notice"]}>{t("status.saved-copy")}</output> : undefined}
+				<div className={styles["tabs"]}>
+					<Segmented<View>
+						label={t("group.views")}
+						value={view}
+						options={[
+							{ value: "activity", text: t("group.activity") },
+							{ value: "balances", text: t("group.balances") },
+							{ value: "people", text: t("group.people") },
+						]}
+						onChange={setView}
+					/>
+				</div>
+				<div className={styles["columns"]} data-view={view}>
+					<section className={styles["activity"]} aria-labelledby="group-activity">
+						<h2 id="group-activity" className={styles["section-title"]}>
+							{t("group.activity")}
+						</h2>
+						<PendingList group={group} />
+						{activity.length === 0 ? <p className={styles["note"]}>{t("group.activity-empty")}</p> : undefined}
+						<ul className={styles["list"]}>
+							{activity.map(function toRow(entry) {
+								if (entry.kind === "payment") {
+									const { payment } = entry;
+
+									return (
+										<li key={payment.id}>
+											<button
+												type="button"
+												className={styles["row"]}
+												onClick={function show() {
+													setOpen({ kind: "payment-details", payment });
+												}}
+											>
+												<span className={styles["row-main"]}>
+													<span className={styles["row-title"]}>
+														{t("payment.line", {
+															from: memberName(group, payment.from),
+															to: memberName(group, payment.to),
+														})}
+													</span>
+													<span className={styles["row-meta"]}>
+														{t("payment.meta", { day: formatDay(payment.day, locale) })}
+													</span>
+												</span>
+												<span className={styles["row-side"]}>
+													<Money amount={payment.amount} currency={group.currency} />
+												</span>
+											</button>
+										</li>
+									);
+								}
+
+								const { expense } = entry;
 
 								return (
-									<li key={payment.id}>
+									<li key={expense.id}>
 										<button
 											type="button"
 											className={styles["row"]}
-											onClick={function show() {
-												setOpen({ kind: "payment-details", payment });
+											onClick={function edit() {
+												setOpen({ kind: "expense", expense });
 											}}
 										>
 											<span className={styles["row-main"]}>
-												<span className={styles["row-name"]}>
-													{t("payment.line", { from: memberName(group, payment.from), to: memberName(group, payment.to) })}
+												<span className={styles["row-title"]}>{expense.description}</span>
+												<span className={styles["row-meta"]}>
+													{expense.repeats
+														? t("expense.meta-repeats", {
+																category: t(`categories.${expense.category}`),
+																cadence: t(`expense.repeat.${expense.repeats.cadence}`),
+															})
+														: t(`categories.${expense.category}`)}
 												</span>
 												<span className={styles["row-meta"]}>
-													{t("payment.meta", { day: formatDay(payment.day, locale) })}
+													{expense.original
+														? t("expense.meta-original", {
+																name: memberName(group, expense.paidBy),
+																amount: formatMoney(expense.original.amount, expense.original.currency, locale),
+																day: formatDay(expense.day, locale),
+															})
+														: t("expense.meta", {
+																name: memberName(group, expense.paidBy),
+																day: formatDay(expense.day, locale),
+															})}
 												</span>
+												{expense.note === null ? undefined : <span className={styles["row-meta"]}>{expense.note}</span>}
 											</span>
 											<span className={styles["row-side"]}>
-												<Money amount={payment.amount} currency={group.currency} />
+												<Money amount={expense.amount} currency={group.currency} />
+												<Standing amount={effectOn(expense, group.me)} currency={group.currency} who="you" />
 											</span>
 										</button>
 									</li>
 								);
-							}
-
-							const { expense } = entry;
-
-							return (
-								<li key={expense.id}>
-									<button
-										type="button"
-										className={styles["row"]}
-										onClick={function edit() {
-											setOpen({ kind: "expense", expense });
-										}}
-									>
-										<span className={styles["row-main"]}>
-											<span className={styles["row-name"]}>{expense.description}</span>
-											<span className={styles["row-meta"]}>
-												{expense.repeats
-													? t("expense.meta-repeats", {
-															category: t(`categories.${expense.category}`),
-															cadence: t(`expense.repeat.${expense.repeats.cadence}`),
-														})
-													: t(`categories.${expense.category}`)}
-											</span>
-											<span className={styles["row-meta"]}>
-												{expense.original
-													? t("expense.meta-original", {
-															name: memberName(group, expense.paidBy),
-															amount: formatMoney(expense.original.amount, expense.original.currency, locale),
-															day: formatDay(expense.day, locale),
-														})
-													: t("expense.meta", {
-															name: memberName(group, expense.paidBy),
-															day: formatDay(expense.day, locale),
-														})}
-											</span>
-											{expense.note === null ? undefined : <span className={styles["row-meta"]}>{expense.note}</span>}
+							})}
+						</ul>
+					</section>
+					<div className={styles["side-tabs"]}>
+						<Segmented<Exclude<View, "activity">>
+							label={t("group.views")}
+							value={view === "people" ? "people" : "balances"}
+							options={[
+								{ value: "balances", text: t("group.balances") },
+								{ value: "people", text: t("group.people") },
+							]}
+							onChange={setView}
+						/>
+					</div>
+					<section className={styles["balances"]} aria-labelledby="group-balances">
+						<h2 id="group-balances" className={styles["section-title"]}>
+							{t("group.balances")}
+						</h2>
+						<ul className={styles["list"]}>
+							{group.members.map(function toRow(member) {
+								return (
+									<li key={member.id} className={styles["line"]}>
+										<span className={styles["who"]}>
+											<Avatar name={member.name} avatar={member.avatar} />
+											<span className={styles["row-name"]}>{memberLabel(t, group, member)}</span>
 										</span>
-										<span className={styles["row-side"]}>
-											<Money amount={expense.amount} currency={group.currency} />
-											<Standing amount={effectOn(expense, group.me)} currency={group.currency} who="you" />
-										</span>
-									</button>
-								</li>
-							);
-						})}
-					</ul>
-				</section>
-				<section className={styles["balances"]} aria-labelledby="group-balances">
-					<h2 id="group-balances" className={styles["section-title"]}>
-						{t("group.balances")}
-					</h2>
-					<ul className={styles["list"]}>
-						{group.members.map(function toRow(member) {
-							return (
-								<li key={member.id} className={styles["line"]}>
-									<span className={styles["who"]}>
-										<Avatar name={member.name} avatar={member.avatar} />
-										<span className={styles["row-name"]}>{memberLabel(t, group, member)}</span>
-									</span>
-									<Standing amount={member.balance} currency={group.currency} who={member.id === group.me ? "you" : "them"} />
-								</li>
-							);
-						})}
-					</ul>
-					<h3 className={styles["subsection-title"]}>{t("group.settle")}</h3>
-					<SettleUp
-						group={group}
-						onRecord={function record(transfer) {
-							setOpen({ kind: "payment", start: transfer });
-						}}
-					/>
-					<h3 className={styles["subsection-title"]}>{t("wrap-up.title")}</h3>
-					<WrapUp group={group} />
-				</section>
-				<section className={styles["people"]} aria-labelledby="group-people">
-					<h2 id="group-people" className={styles["section-title"]}>
-						{t("group.people")}
-					</h2>
-					<GroupPeople group={group} onChanged={replace} />
-				</section>
+										<Standing amount={member.balance} currency={group.currency} who={member.id === group.me ? "you" : "them"} />
+									</li>
+								);
+							})}
+						</ul>
+						<h3 className={styles["subsection-title"]}>{t("group.settle")}</h3>
+						<SettleUp
+							group={group}
+							onRecord={function record(transfer) {
+								setOpen({ kind: "payment", start: transfer });
+							}}
+						/>
+						<h3 className={styles["subsection-title"]}>{t("wrap-up.title")}</h3>
+						<WrapUp group={group} />
+					</section>
+					<section className={styles["people"]} aria-labelledby="group-people">
+						<h2 id="group-people" className={styles["section-title"]}>
+							{t("group.people")}
+						</h2>
+						<GroupPeople group={group} onChanged={replace} />
+					</section>
+				</div>
 			</div>
 			{open.kind === "expense" ? <ExpenseSheet group={group} expense={open.expense} onSaved={saved} onClose={close} /> : undefined}
 			{open.kind === "payment" ? <PaymentSheet group={group} start={open.start} onSaved={saved} onClose={close} /> : undefined}

@@ -20,7 +20,8 @@ function reload(): void {
 }
 
 /**
- * The frame every signed-in screen sits in: the app's name leading home, and the way to one's account.
+ * The frame every signed-in screen sits in: the app's name leading home, the way to one's account, and on a phone
+ * the tabs along the bottom.
  *
  * @param props - Component props.
  * @param props.account - Who is signed in.
@@ -71,6 +72,16 @@ export function Shell({ account, children }: { readonly account: AccountDto; rea
 			<main ref={main} className={styles["main"]} tabIndex={-1}>
 				{children}
 			</main>
+			<nav className={styles["nav"]} aria-label={t("nav.label")}>
+				<Link to="/" className={styles["tab"] ?? ""} current={path !== "/account"}>
+					<Icon name="home" />
+					{t("nav.groups")}
+				</Link>
+				<Link to="/account" className={styles["tab"] ?? ""} current={path === "/account"}>
+					<Icon name="user" />
+					{t("nav.account")}
+				</Link>
+			</nav>
 		</div>
 	);
 }

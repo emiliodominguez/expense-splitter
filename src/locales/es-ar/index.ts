@@ -40,6 +40,11 @@ export const esAR: Catalog = {
 		"password-hint": "Al menos {minimum} caracteres. Unas pocas palabras funcionan bien.",
 		forgot: "¿Olvidaste tu contraseña?",
 	},
+	nav: {
+		label: "Principal",
+		groups: "Grupos",
+		account: "Cuenta",
+	},
 	account: {
 		"payment-alias": "Dónde pagarte",
 		"payment-alias-hint": "Un alias, CVU o clave. Lo ve quien tenga que pagarte en tus grupos.",

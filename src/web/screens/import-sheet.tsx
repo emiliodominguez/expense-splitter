@@ -258,8 +258,8 @@ export function ImportSection({ group, onChanged }: { readonly group: GroupDto; 
 	}
 
 	return (
-		<section className={styles["section"]}>
-			<h3 className={styles["legend"]}>{t("import.title")}</h3>
+		<section className={styles["subsection"]}>
+			<h3 className={styles["subsection-title"]}>{t("import.title")}</h3>
 			<p className={styles["note"]}>{t("import.body")}</p>
 			<input
 				ref={picker}
